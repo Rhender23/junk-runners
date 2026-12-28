@@ -1,3 +1,34 @@
 # Junk Runners
 
-A 3D arcade flight game about blowing things up for junk.
+A fast 3D arcade flight game about blowing things up for junk. Dive in, blow things up, fill the hold, get out alive, sell to the goblin, upgrade, stay longer next time.
+
+`JunkRunners.html` is the whole game. It is one file, needs no downloads and works offline in any modern browser with WebGL 2.
+
+## What is in it so far
+
+- Rustmaw, the scrapyard planet
+- Krug Halftusk and the Scrapjaw
+- The five-level danger clock, slag geysers and the Repo Crane
+- The Pawnjaw, Old Mag's shop: sell, buy and upgrade
+
+The other five planets, the elf and the panda come next, one at a time.
+
+## Controls
+
+| | Mouse and keyboard | Touch |
+|---|---|---|
+| Steer | Mouse, WASD or arrows | Drag |
+| Boost | Hold left mouse or Shift | BOOST |
+| Fire | Hold right mouse or F | GUNS |
+| Barrel roll | Click or R | Double-tap |
+| Change view | Space, or 1, 2, 3 | VIEW |
+| Dock | E | DOCK |
+| Sound | M | ON / OFF |
+
+To leave a planet, climb through the clouds. If the picture looks wrong, use FIX PICTURE on the title screen.
+
+## Changing it
+
+The game is written in the parts under `src/`. Run `./build.sh` to join them into `JunkRunners.html`. Every price, damage number and timing is in `src/10_tables.js`. Raise `VERSION` there with every build.
+
+`reference.txt` is a fingerprint of a small test view that the game compares itself with at startup. If you change the ground, the sky or the map, replace it with the result of `digest(testPixels(G.W,0))` from the browser console.
