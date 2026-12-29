@@ -34,6 +34,7 @@ function ungaFace(f,blink,sweat){return plot('k'+f+blink+sweat,44,44,P=>{
   P.l(27,16,31,23,'#CFE4EE');P.l(30,18,28,21,'#CFE4EE');
   if(f=='betrayed'){P.l(9,13,17,10,k,2);P.l(26,10,34,13,k,2)}else{P.l(9,11,18,15,k,2);P.l(25,15,34,11,k,2)}
   P.e(22,27,3,2,gd);P.r(20,27,1,1,k);P.r(24,27,1,1,k);
+  for(const[x,q]of[[8,1],[33,-1]])for(let i=0;i<2;i++)P.l(x,27+i*3,x+3,27+i*3+q,UNGA.paint,2);P.r(21,14,3,3,UNGA.paint); // war paint
   if(f=='bellow'){P.e(22,35,9,6,k);P.e(22,38,5,2,'#A8281E');for(let i=0;i<5;i++)P.r(15+i*3,30,2,2,iv)}
   else if(f=='grin'){P.r(12,31,21,6,k);P.r(11,30,2,3,k);P.r(32,30,2,3,k);for(let i=0;i<7;i++)P.r(13+i*3,31+(i&1),2,3,iv);}
   else if(f=='wince'){P.r(14,33,17,4,k);for(let i=0;i<5;i++)P.r(15+i*3,34,2,2,iv)}

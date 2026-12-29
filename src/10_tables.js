@@ -1,5 +1,5 @@
 // ===================== TABLES: every price, damage number and timing =====================
-const VERSION='0.3.2';
+const VERSION='0.3.3';
 const NOTICE='© %%YEAR%% %%OWNER%%. All rights reserved.'; // set the names in owner.txt
 const T={
   stepHz:90, cruise:128, accel:1.7, turn:1.2, turnBoost:0.78, pitch:1.15, maxPitch:1.05,
@@ -29,8 +29,8 @@ const UPS=[ // key, name, unit, values new..level 3, part, planet it comes from
   {k:'boost',n:'BOOST',        u:'TOP SPEED',      v:[268,285,300,320],     p:'storm',    from:'STORMGUT'}
 ];
 // Unga and the Scrapjaw: every colour they use, in the model, the portrait and the cockpit. Change them here
-const UNGA={hull:'#6B35C4',hullDark:'#43207F',hullLight:'#9A68EA',panel:'#B4E03A',tusk:'#EFE3C2',metal:'#5C5860',belly:'#4A4470',
-  skin:'#3C93AE',skinLight:'#6CC3D6',skinDark:'#27647C',cap:'#3A3350',capLight:'#6A5E8C',capDark:'#241F36',coat:'#4A3F66',backdrop:'#43207F',flame:'#B4E03A',name:'#8FD8EA'};
+const UNGA={hull:'#0F7F86',hullDark:'#0B4F5A',hullLight:'#3FB6B4',panel:'#F5BE1E',tusk:'#EFE3C2',metal:'#5C5860',belly:'#2F5A62',
+  skin:'#5F82AE',skinLight:'#8FB0D6',skinDark:'#3D5880',cap:'#2E3A4A',capLight:'#5A6C82',capDark:'#1C2430',coat:'#2B5560',paint:'#FFCF2E',backdrop:'#0B4F5A',flame:'#F5BE1E',name:'#7FE0DC'};
 // what makes each ship itself. hull, turn, boost, hold and fire multiply the shared upgrades above
 const SHIPS={
   unga:{hull:1,turn:1,boost:1,hold:1,fire:1,ram:1,

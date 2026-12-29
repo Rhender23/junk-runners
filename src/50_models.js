@@ -20,7 +20,7 @@ class Mesh{
   // checkerboard on a flat four-sided panel
   check(a,b,c,d,n,m,ctr,A=K.ivory,B=K.black){const L=(p,q,t)=>p.map((x,i)=>x+(q[i]-x)*t);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=(u,v)=>L(L(a,b,u),L(d,c,u),v);this.quad(q(i/n,j/m),q((i+1)/n,j/m),q((i+1)/n,(j+1)/m),q(i/n,(j+1)/m),(i+j)&1?A:B,0,ctr)}return this}
 }
-Object.assign(K,{kHull:hex(UNGA.hull),kDark:hex(UNGA.hullDark),kPanel:hex(UNGA.panel),kTusk:hex(UNGA.tusk),kMetal:hex(UNGA.metal),kBelly:hex(UNGA.belly),kSkin:hex(UNGA.skin),kCap:hex(UNGA.cap)});
+Object.assign(K,{kHull:hex(UNGA.hull),kDark:hex(UNGA.hullDark),kPanel:hex(UNGA.panel),kTusk:hex(UNGA.tusk),kMetal:hex(UNGA.metal),kBelly:hex(UNGA.belly),kSkin:hex(UNGA.skin),kCap:hex(UNGA.cap),kPaint:hex(UNGA.paint)});
 const MODELS={};
 function buildModels(){
   let m;const KR=MODELS.unga={},BO=MODELS.panda={};
@@ -40,7 +40,9 @@ function buildModels(){
     m.hexa([lo(a),lo(ab),ab,a,lo(b),lo(bc),bc,b],c1,0,{d:K.kMetal});m.hexa([lo(ab),lo(d),d,ab,lo(bc),lo(c),c,bc],c2,0,{d:K.kMetal})};
   wing(-1,8.4,-4.6,2.2,-4.9,-1.6,.95,K.kHull,K.kPanel);wing(1,7.4,-5.2,1.2,-5.0,-2.4,.75,K.kMetal,K.kHull);
   m.check([3.0,.63,-4.2],[4.6,.70,-4.4],[4.6,.70,-1.6],[3.0,.62,-1.2],4,6,[3.8,-3,-2.8]);
-  m.box(-5.6,.92,-3.2,1.2,.06,.3,K.black);m.box(-5.6,.90,-2.2,1.2,.06,.3,K.black);
+  // hazard stripes: slanted black bars on the yellow panel, and yellow ones down the nose
+  for(let i=0;i<4;i++){const x=-5.35-i*.8;m.hexa([[x-.35,.80,-4.5],[x+.05,.80,-4.5],[x+.05,1.0,-4.5],[x-.35,1.0,-4.5],[x+.35,.80,-1.4],[x+.75,.80,-1.4],[x+.75,1.0,-1.4],[x+.35,1.0,-1.4]],K.black)}
+  for(const s of[-1,1])m.box(s*1.0,1.39,-4.6,.16,.06,1.2,K.kPanel);
   // tusks
   for(const[s,x,y]of[[-1,-8.4,.85],[1,7.4,.65]]){const p=[[x,y,-4.4],[x+s*.8,y+.3,-1.6],[x+s*1.0,y+1.2,1.1],[x+s*.5,y+2.5,2.9]],r=[.62,.55,.38,.02];for(let i=0;i<3;i++)m.tube(p[i],p[i+1],r[i],r[i+1],6,i?K.kTusk:K.kTusk);m.tube([x,y,-4.7],[x,y,-4.1],.8,.75,6,K.kMetal,1)}
   // engines and pipes
@@ -55,7 +57,7 @@ function buildModels(){
   KR.ship=mkModel(m.v);
   // Unga in the seat, seen mostly from behind
   m=new Mesh();m.loft(-1.3,0,1.75,.72,.5,.3,0,1.6,.62,.45,K.kCap);m.blob(0,2.75,-.45,.72,.66,.70,8,6,K.kSkin);m.blob(0,2.95,-.55,.76,.56,.74,8,5,K.kCap);m.box(0,2.72,.12,.62,.2,.2,K.glow,1);m.box(0,2.72,-.5,.78,.08,.75,K.black);
-  for(const s of[-1,1]){m.tube([s*.65,2.75,-.5],[s*1.45,3.05,-.75],.22,.02,5,K.kSkin);m.tube([s*.25,2.35,.2],[s*.34,s<0?2.85:2.6,.4],.1,.01,4,K.kTusk)}KR.pilot=mkModel(m.v);
+  for(const s of[-1,1]){m.tube([s*.65,2.75,-.5],[s*1.45,3.05,-.75],.22,.02,5,K.kSkin);m.box(s*.48,2.42,.16,.16,.05,.12,K.kPaint);m.tube([s*.25,2.35,.2],[s*.34,s<0?2.85:2.6,.4],.1,.01,4,K.kTusk)}KR.pilot=mkModel(m.v);
   // plates that tear off as the hull goes, in order
   KR.plates=[()=>{m.box(-3.6,.72,-.9,1.1,.07,.9,K.kMetal,1)},()=>{m.box(1.0,1.62,-3.5,.7,.07,1.2,K.kHull)},()=>{m.box(5.6,.95,-3.6,1.0,.08,.8,K.kPanel)},()=>{m.loft(1.6,0,1.55,1.2,.08,4.8,0,1.25,.95,.08,K.kDark)}].map(f=>{m=new Mesh();f();return mkModel(m.v)});
   KR.platePos=[[-3.6,.7,-.9],[1,1.6,-3.5],[5.6,.9,-3.6],[0,1.4,3.2]];
