@@ -30,7 +30,7 @@ function showError(e){
 addEventListener('error',function(e){showError(e.error||e.message)});
 addEventListener('unhandledrejection',function(e){showError(e.reason)});
 // ===================== TABLES: every price, damage number and timing =====================
-const VERSION='0.3.4';
+const VERSION='0.3.5';
 const NOTICE='© 2026 Elavamavale. All rights reserved.'; // set the names in owner.txt
 const T={
   stepHz:90, cruise:128, accel:1.7, turn:1.2, turnBoost:0.78, pitch:1.15, maxPitch:1.05,
@@ -60,8 +60,8 @@ const UPS=[ // key, name, unit, values new..level 3, part, planet it comes from
   {k:'boost',n:'BOOST',        u:'TOP SPEED',      v:[268,285,300,320],     p:'storm',    from:'STORMGUT'}
 ];
 // Unga and the Scrapjaw: every colour they use, in the model, the portrait and the cockpit. Change them here
-const UNGA={hull:'#A8281E',hullDark:'#7A2E22',hullLight:'#C4572E',dash:'#8E2A20',panel:'#E0A82E',tusk:'#EFE3C2',metal:'#5C5860',belly:'#9A4628',wire:'#B8FF3C',
-  skin:'#5E8C3A',skinLight:'#7FAE4C',skinDark:'#41662B',cap:'#6B4A2C',capLight:'#8A6238',capDark:'#4C3420',coat:'#6B4A2C',teeth:'#F4EAD0',backdrop:'#7A2E22',flame:'#FF6A1A',name:'#B8FF3C'};
+const UNGA={hull:'#C8102E',hullDark:'#7E0C22',hullLight:'#F0465A',dash:'#9A0E26',panel:'#8E0E26',tusk:'#EFE3C2',metal:'#5C5860',belly:'#6A1420',wire:'#B8FF3C',
+  skin:'#2F6B2A',skinLight:'#4A8E3C',skinDark:'#1C451A',cap:'#6B4A2C',capLight:'#8A6238',capDark:'#4C3420',coat:'#6B4A2C',teeth:'#F4EAD0',backdrop:'#8E0E26',flame:'#F0465A',name:'#7CC75E'};
 // what makes each ship itself. hull, turn, boost, hold and fire multiply the shared upgrades above
 const SHIPS={
   unga:{hull:1,turn:1,boost:1,hold:1,fire:1,ram:1,
