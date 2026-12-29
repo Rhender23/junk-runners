@@ -9,3 +9,5 @@ printf '%s\n' "$NOTICE" > LICENSE
 cat src/00_shell.html src/10_tables.js src/20_rustmaw.js src/30_shaders.js src/40_gfx.js src/50_models.js src/60_sound.js src/70_game.js src/80_hud.js src/90_main.js |
   sed -e "s|%%NOTICE%%|$NOTICE|" -e "s|%%YEAR%%|$YEAR|" -e "s|%%OWNER%%|$OWNER|" -e "s/%%REF%%/$(cat reference.txt)/" > JunkRunners.html
 wc -c JunkRunners.html
+# index.html is the same game, so that a web host opens it at the short address
+cp JunkRunners.html index.html
