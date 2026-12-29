@@ -1,6 +1,6 @@
 // ===================== MODELS: flat-shaded, built from bent boxes, cones and tubes =====================
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
-const K={red:hex('#A8281E'),dred:hex('#7A2E22'),yel:hex('#E0A82E'),ivory:hex('#EFE3C2'),steel:hex('#5C5860'),dark:hex('#2A2530'),black:hex('#1B1618'),orc:hex('#5E8C3A'),dorc:hex('#41662B'),slag:hex('#FF6A1A'),glow:hex('#FFB45A'),brass:hex('#E0B050'),iron:hex('#5A4A4E'),srust:hex('#9A4628'),velvet:hex('#5E2A4E'),lamp:hex('#A8F03A'),throat:hex('#FF8A2A'),soot:hex('#17121A'),tag:hex('#F2E2BE'),acid:hex('#B8FF3C'),leather:hex('#6B4A2C'),rock:hex('#5C4A48'),blue:hex('#3B4FA0')};
+const K={red:hex('#A8281E'),dred:hex('#7A2E22'),yel:hex('#E0A82E'),ivory:hex('#EFE3C2'),steel:hex('#5C5860'),dark:hex('#2A2530'),black:hex('#1B1618'),orc:hex('#5E8C3A'),dorc:hex('#41662B'),slag:hex('#FF6A1A'),glow:hex('#FFB45A'),brass:hex('#E0B050'),iron:hex('#5A4A4E'),srust:hex('#9A4628'),velvet:hex('#5E2A4E'),lamp:hex('#A8F03A'),throat:hex('#FF8A2A'),soot:hex('#17121A'),tag:hex('#F2E2BE'),acid:hex('#B8FF3C'),leather:hex('#6B4A2C'),rock:hex('#5C4A48'),blue:hex('#3B4FA0'),cream:hex('#F3EAD6'),ink:hex('#23202A'),bamboo:hex('#C8A85A'),dbam:hex('#94743A'),copper:hex('#A8623A'),lcop:hex('#C98050'),scarf:hex('#D8432B'),teal:hex('#3E7F86'),rope:hex('#DCC790')};
 class Mesh{
   constructor(){this.v=[]}
   tri(a,b,c,col,f=0,ctr){let n=[(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])];const l=hypot(...n)||1;n=n.map(x=>x/l);
@@ -22,7 +22,7 @@ class Mesh{
 }
 const MODELS={};
 function buildModels(){
-  let m;
+  let m;const KR=MODELS.krug={},BO=MODELS.panda={};
   // ---- the Scrapjaw: two ships' worth of parts, no two sides alike
   m=new Mesh();
   m.loft(-6,0,.1,1.7,1.25,1,0,.1,1.9,1.35,K.red,0,{d:K.steel});m.loft(1,0,.1,1.9,1.35,5.6,0,.05,1.45,1.0,K.red,0,{d:K.steel,u:K.yel});
@@ -51,16 +51,16 @@ function buildModels(){
   m.check([-.42,1.9,-6.3],[-.42,1.9,-4.0],[-.88,4.0,-5.7],[-.88,4.0,-7.2],4,4,[-3,3,-5.6]);m.check([-.80,1.9,-6.3],[-.80,1.9,-4.0],[-1.14,4.0,-5.7],[-1.14,4.0,-7.2],4,4,[3,3,-5.6]);
   for(const x of[-3.4,3.2]){m.box(x,-.35,-.6,.42,.42,1.5,K.steel,1);m.tube([x,-.35,.8],[x,-.35,4.0],.2,.17,6,K.dark,1,K.black);m.tube([x,-.35,3.5],[x,-.35,4.2],.3,.3,6,K.yel)}
   m.tube([.9,1.4,-5.5],[1.8,1.0,-4.6],.09,.09,4,K.acid);m.tube([-.9,1.6,-5],[-1.7,1.2,-4.2],.09,.09,4,K.yel);
-  MODELS.ship=mkModel(m.v);
+  KR.ship=mkModel(m.v);
   // Krug in the seat, seen mostly from behind
   m=new Mesh();m.loft(-1.3,0,1.75,.72,.5,.3,0,1.6,.62,.45,K.leather);m.blob(0,2.75,-.45,.72,.66,.70,8,6,K.orc);m.blob(0,2.95,-.55,.76,.56,.74,8,5,K.leather);m.box(0,2.72,.12,.62,.2,.2,K.glow,1);m.box(0,2.72,-.5,.78,.08,.75,K.black);
-  for(const s of[-1,1]){m.tube([s*.65,2.75,-.5],[s*1.45,3.05,-.75],.22,.02,5,K.orc);m.tube([s*.25,2.35,.2],[s*.34,s<0?2.85:2.6,.4],.1,.01,4,K.ivory)}MODELS.krug=mkModel(m.v);
+  for(const s of[-1,1]){m.tube([s*.65,2.75,-.5],[s*1.45,3.05,-.75],.22,.02,5,K.orc);m.tube([s*.25,2.35,.2],[s*.34,s<0?2.85:2.6,.4],.1,.01,4,K.ivory)}KR.pilot=mkModel(m.v);
   // plates that tear off as the hull goes, in order
-  MODELS.plates=[()=>{m.box(-3.6,.72,-.9,1.1,.07,.9,K.steel,1)},()=>{m.box(1.0,1.62,-3.5,.7,.07,1.2,K.red)},()=>{m.box(5.6,.95,-3.6,1.0,.08,.8,K.yel)},()=>{m.loft(1.6,0,1.55,1.2,.08,4.8,0,1.25,.95,.08,K.dred)}].map(f=>{m=new Mesh();f();return mkModel(m.v)});
-  MODELS.platePos=[[-3.6,.7,-.9],[1,1.6,-3.5],[5.6,.9,-3.6],[0,1.4,3.2]];
+  KR.plates=[()=>{m.box(-3.6,.72,-.9,1.1,.07,.9,K.steel,1)},()=>{m.box(1.0,1.62,-3.5,.7,.07,1.2,K.red)},()=>{m.box(5.6,.95,-3.6,1.0,.08,.8,K.yel)},()=>{m.loft(1.6,0,1.55,1.2,.08,4.8,0,1.25,.95,.08,K.dred)}].map(f=>{m=new Mesh();f();return mkModel(m.v)});
+  KR.platePos=[[-3.6,.7,-.9],[1,1.6,-3.5],[5.6,.9,-3.6],[0,1.4,3.2]];
   // three visible steps for each upgrade
-  const up=(f)=>[1,2,3].map(l=>{m=new Mesh();f(l);return mkModel(m.v)});
-  MODELS.up={
+  const up=(f)=>[1,2,3].map(l=>{m=new Mesh();const own=f(l);return mkModel((own||m).v)});
+  KR.up={
     hull:up(l=>{for(const s of[-1,1])for(let i=0;i<l;i++)m.box(s*(2.0+.06*i),.35,3.2-i*2.0,.14,.75,.9,i&1?K.yel:K.steel,1)}),
     hold:up(l=>{m.loft(-4.2,0,-1.7,1.2+.2*l,.4+.12*l,2.2,0,-1.6,1.0+.2*l,.35+.1*l,K.srust,0,{f:K.yel});for(let i=0;i<l;i++)m.box(0,-1.7,-3.4+i*2,1.3+.2*l,.5+.12*l,.12,K.steel,1)}),
     patch:up(l=>{for(let i=0;i<l;i++){m.box(-1.3+i*.5,1.75,-5.2,.16,.35,.3,K.orc);m.box(-1.3+i*.5,2.2,-5.2,.2,.14,.24,K.yel)}}),
@@ -69,7 +69,8 @@ function buildModels(){
     cool:up(l=>{for(const x of[-3.4,3.2])for(let i=0;i<l+1;i++)m.box(x,.0,.4-i*.55,.62,.5,.09,K.blue,1)}),
     boost:up(l=>{for(let i=0;i<l;i++)m.tube([0,1.1-i*.75,-7.4],[0,1.1-i*.75,-5.4],.42,.34,6,K.brass,1,K.slag,4)})
   };
-  m=new Mesh();for(let i=0;i<9;i++){const a=i*2.4;m.box(sin(a)*.8,-1.9+cos(a*1.7)*.35,-2.8+i*.62,.55,.45,.5,[K.steel,K.srust,K.yel,K.dred][i%4])}m.blob(0,-1.8,-.8,1.5,.8,3.2,8,5,K.leather,0,.15);MODELS.loot=mkModel(m.v);
+  m=new Mesh();for(let i=0;i<9;i++){const a=i*2.4;m.box(sin(a)*.8,-1.9+cos(a*1.7)*.35,-2.8+i*.62,.55,.45,.5,[K.steel,K.srust,K.yel,K.dred][i%4])}m.blob(0,-1.8,-.8,1.5,.8,3.2,8,5,K.leather,0,.15);KR.loot=mkModel(m.v);
+  buildPanda(BO,up);
   // ---- enemies and scenery
   m=new Mesh();m.tube([0,0,0],[0,3.2,0],5.4,4.4,8,K.steel,1);m.blob(0,4.2,0,4.2,3.2,4.2,8,5,K.red);m.box(0,4.6,3.2,1.6,1.2,1.4,K.yel);for(const x of[-1.5,1.5]){m.tube([x,4.6,3],[x,4.6,11.5],.62,.5,6,K.dark,1,K.black);m.tube([x,4.6,10.4],[x,4.6,11.8],.85,.85,6,K.yel)}MODELS.turret=mkModel(m.v);
   m=new Mesh();m.blob(0,4.7,3.6,1.1,1.1,1.1,6,4,K.slag,3);MODELS.eye=mkModel(m.v);
@@ -98,4 +99,60 @@ function buildModels(){
   m=new Mesh();m.box(0,112-14,-19,82,24,1.5,K.soot);for(const x of[-60,60])m.box(x,80,-16,3,20,3,K.iron);MODELS.signBack=mkModel(m.v);
   // a tramp freighter
   m=new Mesh();m.loft(-60,0,0,12,9,50,0,0,10,8,K.iron,1);for(let i=0;i<5;i++)m.box(i%2*3-1,3,-42+i*19,16,12,8,[K.srust,K.steel,K.yel,K.dred,K.velvet][i]);m.box(0,14,46,8,7,9,K.steel,1);m.box(0,16,55.5,6,2,1,K.throat,3);m.tube([-6,0,-66],[-6,0,-58],5,5,7,K.slag,3);m.tube([6,0,-66],[6,0,-58],5,5,7,K.slag,3);MODELS.freighter=mkModel(m.v);
+}
+
+// ---- the Second Breakfast: a fat cargo tub of bamboo, cooking pots and rope
+function buildPanda(BO,up){
+  let m=new Mesh();
+  const ring=(z,r,y,w=.16,n=12,c=K.rope,sx=1.12)=>{for(let i=0;i<n;i++){const P=q=>[cos(q/n*TAU)*r*sx,y+sin(q/n*TAU)*r,z];m.tube(P(i),P(i+1),w,w,4,c)}};
+  const cane=(a,b,r=.2)=>{const n=4;for(let i=0;i<n;i++){const L=t=>a.map((x,k)=>x+(b[k]-x)*t);m.tube(L(i/n),L((i+1)/n),r,r*.92,6,K.bamboo);m.tube(L((i+1)/n-.012),L((i+1)/n+.012),r*1.25,r*1.25,6,K.dbam)}};
+  // deck: patched canvas over a round tub
+  m.loft(-5.6,0,.9,1.9,.75,-1.2,0,1.0,2.35,.9,K.cream,0,{u:K.cream,l:K.copper,r:K.copper});m.loft(-1.2,0,1.0,2.35,.9,3.8,0,.8,1.9,.8,K.copper,0,{u:K.cream});
+  m.box(-.95,1.88,-3.6,.75,.06,.9,K.teal);m.box(1.15,1.86,-2.4,.6,.06,.7,K.scarf);m.box(.9,1.66,2.7,.6,.08,.6,K.bamboo);
+  m.box(0,1.86,-.1,1.15,.12,1.35,K.ink);for(const s of[-1,1])m.tube([s*1.2,1.95,-1.5],[s*1.1,1.9,1.2],.2,.2,6,K.bamboo);m.tube([-1.2,1.95,1.2],[1.2,1.95,1.2],.2,.2,6,K.bamboo); // cockpit rim
+  // the nose is the biggest cooking pot anyone would sell him
+  m.tube([0,.35,3.2],[0,.35,6.3],2.35,2.15,12,K.copper,1,K.copper,1,K.lcop);m.tube([0,.35,6.2],[0,.35,6.55],2.4,2.4,12,K.lcop,1);m.tube([0,.35,6.55],[.12,.42,7.15],2.2,1.0,10,K.steel,1);m.tube([.12,.42,7.1],[.14,.44,7.6],.3,.42,7,K.ink);
+  for(const s of[-1,1]){m.tube([s*2.3,1.0,4.4],[s*3.0,1.0,4.6],.16,.16,5,K.ink);m.tube([s*3.0,1.0,4.6],[s*3.0,1.0,5.6],.16,.16,5,K.ink);m.tube([s*3.0,1.0,5.6],[s*2.3,1.0,5.7],.16,.16,5,K.ink)}
+  // bamboo scaffolding, lashed
+  for(const s of[-1,1]){cane([s*2.75,1.15,-6.2],[s*2.75,1.15,3.6]);cane([s*3.25,-.7,-5.6],[s*3.05,-.7,3.9]);cane([s*2.75,1.15,-3.4],[s*3.25,-.8,-3.2],.16);cane([s*2.75,1.15,2.2],[s*3.1,-.8,2.2],.16);for(const z of[-3.4,2.2])m.blob(s*2.75,1.15,z,.36,.36,.36,6,4,K.rope)}
+  for(const z of[-4.8,3.0])ring(z,2.45,-.05);
+  // stubby wings, tied on with rope
+  for(const s of[-1,1]){const x0=s*2.5,x1=s*6.4;m.hexa([[x0,-.1,-3.6],[x1,.25,-3.4],[x1,.45,-3.4],[x0,.45,-3.6],[x0,-.1,1.6],[x1,.25,.3],[x1,.45,.3],[x0,.45,1.6]],K.cream,0,{d:K.teal});
+    cane([x0,.45,1.6],[x1*1.03,.42,.35],.24);cane([x0,.45,-3.6],[x1*1.03,.42,-3.4],.22);cane([x1,.4,-3.8],[x1,.4,.8],.24);for(const q of[.3,.62]){const x=x0+(x1-x0)*q;m.box(x,.36,-1.3,.13,.2,2.35,K.rope)}m.box(s*5.4,.5,-1.7,.62,.04,.9,s<0?K.scarf:K.teal);
+    cane([s*2.7,1.2,-.6],[s*4.6,.5,-1.2],.13)}
+  // the steamer basket turret, and two firecracker launchers as big as his patience
+  m.tube([0,1.6,-3.4],[0,2.35,-3.4],1.5,1.5,12,K.bamboo,0,K.dbam,0,K.dbam);m.tube([0,2.35,-3.4],[0,3.0,-3.4],1.42,1.42,12,K.bamboo,0,K.cream);m.tube([0,2.95,-3.4],[0,3.3,-3.4],1.55,.5,12,K.dbam,0);m.blob(0,3.4,-3.4,.28,.22,.28,6,4,K.scarf);
+  for(const s of[-1,1]){m.box(s*1.75,1.95,-2.6,.5,.25,.5,K.dbam);m.tube([s*2.1,2.15,-2.9],[s*2.1,2.15,2.7],.52,.52,8,K.scarf,0,K.ink,0);for(const z of[-2.5,-.4,1.8])m.tube([s*2.1,2.15,z],[s*2.1,2.15,z+.45],.6,.6,8,K.yel,1);m.tube([s*2.1,2.15,2.6],[s*2.1,2.15,3.1],.62,.66,8,K.bamboo,0,K.ink)}
+  // one very good engine, tied on twice
+  m.tube([0,.35,-8.2],[0,.35,-4.6],1.95,1.6,12,K.steel,1,K.dark);m.tube([0,.35,-8.8],[0,.35,-7.9],2.15,2.05,12,K.copper,1,K.dark,0,K.lcop);m.tube([0,.35,-8.9],[0,.35,-8.6],1.72,1.68,12,K.throat,3);m.tube([0,.35,-9.0],[0,.35,-8.8],1.1,1.2,10,K.glow,4);
+  for(const z of[-7.2,-5.7])ring(z,2.0,.35,.2,10,K.rope,1);for(const s of[-1,1]){m.tube([s*1.9,1.2,-7.2],[s*2.75,1.15,-5.2],.14,.14,4,K.rope);m.tube([s*2.0,-.3,-7.2],[s*3.2,-.7,-5],.14,.14,4,K.rope)}
+  // a kettle for a chimney
+  m.blob(-1.55,2.25,-5.1,.62,.55,.62,8,5,K.teal,1);m.tube([-1.55,2.7,-5.1],[-1.55,3.0,-5.1],.3,.12,6,K.ink);m.tube([-1.75,2.3,-5.6],[-1.9,2.75,-6.2],.18,.1,5,K.teal,1);
+  // holes that the saucepan lids cover
+  for(const[x,y,z]of[[-4.4,.49,-2.4],[1.1,1.83,-4.9],[4.4,.49,-.6]])m.tube([x,y,z],[x,y+.03,z],.62,.62,8,K.ink);
+  BO.ship=mkModel(m.v);
+  // the pot belly swells with the load, and its lid drops open to swallow
+  m=new Mesh();m.blob(0,0,0,3.0,2.1,4.9,12,8,K.copper,1,.03,K.lcop);for(const z of[-2.4,0,2.4])ring(z,2.12*sqrt(1-z*z/24)+.05,0,.14,12,K.rope,1.42);m.blob(0,-.55,3.9,1.5,.95,.9,8,5,K.ink);BO.belly=mkModel(m.v);
+  m=new Mesh();m.tube([0,-1.1,.9],[0,-1.1,1.15],1.5,1.35,10,K.steel,1);m.tube([0,-1.1,1.15],[0,-1.1,1.5],.25,.32,6,K.ink);BO.hatch=mkModel(m.v);
+  // Bo: a very large panda in a very small cap
+  m=new Mesh();m.blob(0,1.75,-.35,1.25,.95,1.0,9,6,K.ink);m.blob(0,3.05,-.25,1.12,.98,1.02,10,7,K.cream);for(const s of[-1,1]){m.blob(s*.86,3.92,-.3,.38,.38,.24,7,5,K.ink);m.blob(s*.42,3.15,.62,.30,.34,.22,6,4,K.ink)}
+  m.blob(0,3.62,-.42,.78,.45,.74,8,5,K.leather);m.box(0,3.62,.32,.62,.15,.16,K.brass,1);for(const s of[-1,1])m.tube([s*.3,3.62,.4],[s*.3,3.62,.56],.22,.22,7,K.blue,1);m.blob(0,2.75,.72,.42,.3,.28,6,4,K.cream);m.blob(0,2.88,.96,.14,.1,.1,5,3,K.ink);
+  m.tube([0,2.18,-.3],[0,2.5,-.3],1.12,1.0,9,K.scarf);BO.pilot=mkModel(m.v);
+  m=new Mesh();for(let i=0;i<4;i++)m.loft(-1.5*(i+1),sin(i+1)*.18,-.05*i,.34,.07,-1.5*i,sin(i)*.18,-.05*(i-1),.34,.07,i&1?K.dred:K.scarf);m.box(sin(4)*.18,-.2,-6.2,.34,.05,.18,K.yel);BO.scarf=mkModel(m.v);
+  // saucepan lids and one length of cladding, torn off in order
+  const lid=(x,y,z,r=.85)=>()=>{m.tube([x,y,z],[x+.05,y+.22,z],r,r*.45,9,K.steel,1);m.tube([x+.05,y+.2,z],[x+.05,y+.42,z],.14,.2,5,K.ink)};
+  BO.plates=[lid(-4.4,.52,-2.4),lid(1.1,1.86,-4.9),lid(4.4,.52,-.6),()=>{m.loft(1.4,0,1.95,1.5,.09,3.7,0,1.75,1.35,.09,K.copper,1);m.tube([0,1.9,2.5],[0,2.2,2.5],.2,.28,6,K.ink)}].map(f=>{m=new Mesh();f();return mkModel(m.v)});
+  BO.platePos=[[-4.4,.5,-2.4],[1.1,1.9,-4.9],[4.4,.5,-.6],[0,1.9,2.5]];
+  const U3=f=>up(l=>{m=new Mesh();f(l);return m});
+  BO.up={
+    hull:U3(l=>{for(const s of[-1,1])for(let i=0;i<l;i++)m.tube([s*3.15,.35,2.6-i*2.3],[s*3.5,.35,2.6-i*2.3],1.0,.55,9,i&1?K.lcop:K.steel,1)}),       // woks along the sides
+    hold:U3(l=>{for(const s of[-1,1])for(let i=0;i<l;i++){m.tube([s*3.5,-1.5,-4.2+i*2.5],[s*3.5,-1.5,-2.2+i*2.5],.8,.8,8,K.bamboo,0,K.dbam,0,K.dbam)}}), // steamer baskets for the overflow
+    patch:U3(l=>{for(let i=0;i<l;i++)m.box([-1.4,1.3,-.2][i],1.93,[-1.9,-1.0,-5.2][i],.5,.07,.5,[K.orc,K.yel,K.cream][i])}),
+    seal:U3(l=>{for(let i=0;i<l;i++)m.tube([0,.35,4.0+i*.75],[0,.35,4.25+i*.75],2.42,2.42,12,K.teal)}),
+    bolts:U3(l=>{for(const s of[-1,1])m.tube([s*2.1,2.15,3.0],[s*2.1,2.15,3.5+.4*l],.66+.06*l,.8+.1*l,8,K.brass,1,K.ink)}),
+    cool:U3(l=>{for(const s of[-1,1])for(let i=0;i<l+1;i++)m.box(s*2.1,2.75,1.3-i*.7,.1,.4,.24,K.cream)}),                                             // paper fans
+    boost:U3(l=>{for(let i=0;i<l;i++){const a=PI/2+(i-(l-1)/2)*1.1;m.tube([cos(a)*2.3,.35+sin(a)*2.3,-8.3],[cos(a)*2.2,.35+sin(a)*2.2,-6.3],.5,.38,7,K.teal,1,K.throat,4)}})
+  };
+  m=new Mesh();for(let i=0;i<9;i++){const a=i*2.4;m.box(sin(a)*.9,.25+(i%3)*.4,cos(a)*.75,.5,.4,.45,[K.steel,K.srust,K.yel,K.dred][i%4])}m.tube([0,-.3,0],[0,.35,0],1.0,1.35,10,K.bamboo,0,K.dbam,0,K.dbam);BO.loot=mkModel(m.v);
+  m=new Mesh();const pad=(x,z,r)=>m.tube([x,0,z],[x,.12,z],r,r*.9,7,K.soot);pad(0,-.8,2.3);pad(-1.0,-1.5,1.3);pad(1.0,-1.5,1.3);for(const[x,z]of[[-2.5,1.6],[-.9,2.7],[.9,2.7],[2.5,1.6]])pad(x,z,.85);MODELS.paw=mkModel(m.v);
 }

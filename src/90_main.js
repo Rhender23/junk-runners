@@ -70,7 +70,7 @@ function camera(dt){
   const tw=[0,0,0];tw[G.mode==='title'||G.mode==='crash'||G.mode==='dock'||G.mode==='undock'||G.glance>0?1:G.view]=1;for(let i=0;i<3;i++)G.vw[i]+=(tw[i]-G.vw[i])*min(1,dt*5);const S=G.vw[0]+G.vw[1]+G.vw[2],w=G.vw.map(v=>v/S);
   let ch=CAM.h,cp=CAM.p*.8-.07,D=23-3*s.boost;if(G.mode==='title'){ch+=.32*sin(G.time*.13);D=24;cp-=X.w>X.h?.27:.02}
   if(G.glance>0){const q=smooth(0,.6,min(G.glance,2.4-G.glance));ch+=PI*q;cp=lerp(cp,-.03,q)}
-  if(G.mode==='dock'||G.mode==='undock'){D=34;cp-=.12}if(X.w<X.h)D*=1.3;
+  if(G.mode==='dock'||G.mode==='undock'){D=34;cp-=.12}D+=ship().back||0;if(X.w<X.h)D*=1.3;
   const f=fwdOf(ch,cp),chasePos=[-f[0]*D,-f[1]*D+5.6,-f[2]*D],bas=shipBasis(),roll=s.bank*.30,r0=[cos(ch),0,-sin(ch)],u0=cross(f,r0),cu=u0.map((x,i)=>x*cos(roll)+r0[i]*sin(roll));
   if(G.scene==='planet'&&G.W){let q=1;for(;q>.25;q-=.12){const p=[0,1,2].map(i=>s.p[i]+chasePos[i]*q);if(solid(p[0],p[1],p[2],1.6)===-1)break}CAM.q=lerp(CAM.q||1,q,q<(CAM.q||1)?.5:min(1,dt*3));for(let i=0;i<3;i++)chasePos[i]*=CAM.q}
   const seat=[0,1,2].map(i=>bas.u[i]*2.9+bas.f[i]*.4);
@@ -109,17 +109,24 @@ function drawThings(t,cam,time){
   // the ship
   const b=shipBasis(),d=at(s.p),hide=G.vw[2]>.72||(G.mode==='crash'&&G.blew),lit=sp?1:.75;
   if(!hide){const shake=G.run&&G.run.level>=3&&!CALM?rnd(-.05,.05)*(G.run.level-2):0,m=M4(b,d.map(x=>x+shake)),fl=s.inv>0&&s.hurt>3.6&&time%.1<.05?[1,.9,.8,.8]:NOTINT,o={ship:1,lit,tint:fl};
-    drawModel(MODELS.ship,m,o);drawModel(MODELS.krug,m,o);for(let i=0;i<G.plates;i++)drawModel(MODELS.plates[i],m,o);for(const u of UPS){const l=SAVE.ups[u.k];if(l)drawModel(MODELS.up[u.k][l-1],m,o)}
-    const hf=SAVE.junk.rust/stat('hold');if(hf>.03){const q=.35+.75*sqrt(hf);drawModel(MODELS.loot,M4({r:b.r.map(x=>x*q),u:b.u.map(x=>x*q),f:b.f.map(x=>x*(.6+.4*q))},d.map((x,i)=>x+b.u[i]*(-.9+1.35*q-.3*hf))),o)}
-    const loc=(x,y,z)=>d.map((v,i)=>v+b.r[i]*x+b.u[i]*y+b.f[i]*z);const on=G.mode==='crash'?.15:1,col=[lerp(1,.722,s.boost),lerp(.52,1,s.boost),lerp(.12,.235,s.boost)];
-    for(const[x,y,z,w]of[[-1.75,.1,-7.9,.98],[1.8,-.05,-7.5,.8]]){const L=(3.4+s.boost*6.5+s.v*.006)*(CALM?1:rnd(.85,1.12))*on*(w<.9?.8:1),a=b.f.map(v=>-v*L);part(loc(x,y,z).map((v,i)=>v+a[i]/2),w*(1+.25*s.boost),a,7,0,col,w*9)}
-    if(G.muz>0)for(const x of[-3.4,3.2])part(loc(x,-.35,5.2),1.3,null,0,.12,[1,1,1],time%1)}
-  else if(G.muz>0)for(const x of[-3.4,3.2])part([0,1,2].map(i=>d[i]+b.r[i]*x-b.u[i]*.6+b.f[i]*8),.8,null,0,.12,[1,1,1],time%1);
+    const H=ship(),Z=MODELS[SAVE.ship],loc=(x,y,z)=>d.map((v,i)=>v+b.r[i]*x+b.u[i]*y+b.f[i]*z),sc=(q,z=q)=>({r:b.r.map(x=>x*q),u:b.u.map(x=>x*q),f:b.f.map(x=>x*z)}),hf=clamp(SAVE.junk.rust/stat('hold'));
+    drawModel(Z.ship,m,o);drawModel(Z.pilot,m,o);for(let i=0;i<G.plates;i++)drawModel(Z.plates[i],m,o);for(const u of UPS){const l=SAVE.ups[u.k];if(l)drawModel(Z.up[u.k][l-1],m,o)}
+    if(Z.belly){ // the pot belly swells, its lid flaps at every mouthful, and the scarf streams
+      const g=G.gulp>0?abs(sin(G.gulp*14)):0,q=1+.42*sqrt(hf)+.05*g,a=.15+1.0*g,c=cos(a),e=sin(a);drawModel(Z.belly,M4(sc(q,1+.1*hf),loc(0,-.75-.5*hf,-.6)),o);
+      drawModel(Z.hatch,M4({r:b.r,f:b.f.map((x,i)=>x*c-b.u[i]*e),u:b.u.map((x,i)=>x*c+b.f[i]*e)},loc(0,-.5-.3*hf,3.5+.5*hf)),o);
+      const w=.12*sin(time*7)-s.bank*.25,v=.10*sin(time*5.3)-.05,cw=cos(w),sw=sin(w);drawModel(Z.scarf,M4({r:b.r.map((x,i)=>x*cw-b.f[i]*sw),u:b.u,f:norm(b.f.map((x,i)=>x*cw+b.r[i]*sw-b.u[i]*v))},loc(.7,2.55,-1.0)),o);
+      if(hf>.03){const k=.45+.75*sqrt(hf);drawModel(Z.loot,M4(sc(k),loc(1.35,2.0,-5.6)),o)}
+    }else if(hf>.03){const q=.35+.75*sqrt(hf);drawModel(Z.loot,M4(sc(q,.6+.4*q),loc(0,-.9+1.35*q-.3*hf,0)),o)}
+    const on=G.mode==='crash'?.15:1,col=H.plume[0].map((x,i)=>lerp(x,H.plume[1][i],s.boost));
+    for(const[x,y,z,w]of H.eng){const L=(3.4+s.boost*6.5+s.v*.006)*(CALM?1:rnd(.85,1.12))*on*(w<.9?.8:w>1.2?1.15:1),a=b.f.map(v=>-v*L);part(loc(x,y,z).map((v,i)=>v+a[i]/2),w*(1+.25*s.boost),a,7,0,col,w*9)}
+    if(G.muz>0)for(const q of H.muz)part(loc(...q),1.3,null,0,.12,[1,1,1],time%1)}
+  else if(G.muz>0)for(const[x]of ship().muz)part([0,1,2].map(i=>d[i]+b.r[i]*x-b.u[i]*.6+b.f[i]*8),.8,null,0,.12,[1,1,1],time%1);
+  for(const q of G.marks||[]){const e=at(q.p);if(!see(e,8)||hypot(...e)>700)continue;const t0=abs(q.n[1])>.9?[1,0,0]:[0,1,0],r0=norm(cross(t0,q.n)),f0=cross(r0,q.n),c=cos(q.a),z=sin(q.a),k=q.t>8?max(.01,9-q.t):1;drawModel(MODELS.paw,M4({r:r0.map((x,i)=>x*c+f0[i]*z),u:q.n,f:f0.map((x,i)=>x*c-r0[i]*z)},e,k),{ship:-1})}
   // shots, junk, sparks
-  for(const q of G.bolts){const e=at(q.p),v=norm(q.v),L=v.map(x=>x*17);for(const x of[-2.1,2.1])part(e.map((z,i)=>z+b.r[i]*x*clamp(q.t/T.boltLife+.15)),.55,L,3,0,[1,.72,.22],0)}
+  for(const q of G.bolts){const e=at(q.p),v=norm(q.v),sh=q.g.blast,L=v.map(x=>x*(sh?7:17));for(const x of[-2.1,2.1]){const p=e.map((z,i)=>z+b.r[i]*x*clamp(q.t/q.g.life+.15));part(p,sh?.95:.55,L,3,0,sh?[1,.24,.13]:[1,.72,.22],0);if(sh){part(p.map((z,i)=>z-v[i]*6),.6,v.map(z=>z*rnd(5,9)),3,0,[1,.82,.35],0);part(p.map((z,i)=>z-v[i]*9),rnd(.7,1.3),null,6,.3,[1,.8,.35],time%1)}}}
   for(const q of G.shots){const e=at(q.p);part(e,3.1,null,5,(time*2)%1,[.08,.05,.07],0);part(e.map((x,i)=>x-cam.f[i]*.4),2.3,null,5,(time*2)%1,q.back?[.72,1,.24]:[1,.35,.16],0);part(e.map((x,i)=>x-norm(q.v)[i]*6),.7,norm(q.v).map(x=>x*11),3,0,q.back?[.72,1,.24]:[1,.35,.16],0)}
   for(const j of G.junk){const e=at(j.p);if(see(e,2))part(e,1.25,null,4,j.r%1,(j.r*3)%1<.13?[1,.95,.75]:j.c,0)}
-  for(const p of G.parters){const e=at(p.p);if(!see(e,p.s)||(p.k<2&&hypot(...e)<14+p.s*1.3))continue;let a=null; // never blind the pilot with smoke
+  for(const p of G.parters){const e=at(p.p);if(!see(e,p.s)||(p.k<3&&hypot(...e)<14+p.s*(p.k===2?2.2:1.3)))continue;let a=null; // never blind the pilot with smoke
     if(p.st){const L=.05;a=p.v.map(x=>x*L);if(hypot(...a)<.4)a=[0,.5,0]}part(e,p.s,a,p.k,p.k===4?(p.t*2+p.sd)%1:p.t/p.l,p.c,p.sd)}
   drawParts(t,cam,time,pc);
 }
@@ -152,7 +159,7 @@ async function boot(){
   BASE.concat(METHOD_PROGS[0]).forEach(a=>startProg(...a));
   const tick=async v=>{U.load=v;drawHud();await frame()};await tick(.05);
   const W=await makePlanet();await tick(.4);let i=0;for(const _ of uploadPlanet(W)){await tick(.4+.3*++i/16)}
-  buildModels();planetReady(W);await tick(.75);
+  buildModels();U.pilot=max(0,PILOTS.findIndex(p=>p.id===SAVE.ship));planetReady(W);await tick(.75);
   for(const a of BASE)while(!progReady(a[0]))await tick(min(.95,U.load+.002));
   await chooseMethod();
   const o=onTrench(0,2000,40);Object.assign(G.s,{p:o.p,h:o.h,pt:0});G.snap=1;G.mode='title';U.screen='play';last=performance.now();requestAnimationFrame(loop);
@@ -175,9 +182,9 @@ function render(sec){
     drawPost(X.t,G.time,G.flash,[.28+.3*G.dg,CALM?0:s.boost*.55,0,0]);
   }
   drawHud(cam);
-  soundTick({speed:clamp(s.v/300),boost:s.boost,danger:G.run&&G.scene==='planet'?G.run.level:0,planet:G.scene==='planet'&&G.mode!=='trade',paused:G.mode==='trade',warn:G.run&&G.run.warn&&G.scene==='planet'});
+  soundTick({speed:clamp(s.v/300),boost:s.boost,panda:SAVE.ship==='panda',heat:s.heat,danger:G.run&&G.scene==='planet'?G.run.level:0,planet:G.scene==='planet'&&G.mode!=='trade',paused:G.mode==='trade',warn:G.run&&G.run.warn&&G.scene==='planet'});
 }
-window.JR={G,SAVE,X,U,T,Shop,UPS,step,render,stop:0};
+window.JR={G,SAVE,SHIPS,setShip,X,U,T,Shop,UPS,step,render,stop:0};
 boot().catch(showError);
 </script>
 </body>

@@ -1,5 +1,5 @@
 // ===================== TABLES: every price, damage number and timing =====================
-const VERSION='0.2.2';
+const VERSION='0.3.0';
 const NOTICE='© %%YEAR%% %%OWNER%%. All rights reserved.'; // set the names in owner.txt
 const T={
   stepHz:90, cruise:128, accel:1.7, turn:1.2, turnBoost:0.78, pitch:1.15, maxPitch:1.05,
@@ -13,7 +13,7 @@ const T={
   hp:{tank:2, battery:5, furnace:12, wreck:9, mine:1, rock:4, warden:75},
   junk:{tank:14, battery:42, furnace:62, wreck:72, mine:12, rock:20, warden:500},
   partChance:{battery:0.42, wreck:1, furnace:0.2},
-  boltsPerSec:9, boltSpeed:760, boltLife:1.35, lockCool:2.4, coolRate:0.42,
+  lockCool:2.4, coolRate:0.42,
   shotSpeed:235, shotWarn:0.7, shotEvery:3.4, gunRange:540, gunsAtOnce:[1,2,2,3,4], gunsAwake:[0.4,1,1,1,1],
   comboTime:4.5, comboMax:5, comboJunk:0.25,
   crossing:4200, pullRange:2600, pullSpeed:330,
@@ -28,6 +28,18 @@ const UPS=[ // key, name, unit, values new..level 3, part, planet it comes from
   {k:'cool', n:'GUN COOLING',  u:'S OF FIRE',v:[4.3,4.9,5.6,6.7],     p:'frost',    from:'RIMEGRAVE'},
   {k:'boost',n:'BOOST',        u:'TOP SPEED',      v:[268,285,300,320],     p:'storm',    from:'STORMGUT'}
 ];
+// what makes each ship itself. hull, turn, boost, hold and fire multiply the shared upgrades above
+const SHIPS={
+  krug:{hull:1,turn:1,boost:1,hold:1,fire:1,ram:1,
+    gun:{rate:9,speed:760,life:1.35,dmg:1,blast:0},                               // twin autocannons
+    eng:[[-1.75,.1,-7.9,.98],[1.8,-.05,-7.5,.8]],plume:[[1,.52,.12],[.722,1,.235]],muz:[[-3.4,-.35,5.2],[3.2,-.35,5.2]],bx:2.1,smoke:[0,1.5,-6],
+    say:{wall:'"THAT WAS LOAD-BEARING. GOOD."'}, sold:'SOLD! TO THE ORC WITH NO SENSE.'},
+  panda:{hull:1.3,turn:.85,boost:.9,hold:1.5,fire:1,suck:950,back:3,
+    gun:{rate:4.5,speed:430,life:1.7,dmg:2,blast:17,splash:.5},                   // paired firecracker launchers
+    eng:[[0,.35,-8.9,1.75]],plume:[[1,.753,.478],[.286,.784,1]],muz:[[-2.1,2.15,3.4],[2.1,2.15,3.4]],bx:2.1,smoke:[0,1.8,-6],
+    say:{wall:'"WALL STARTED IT."',lock:'"TOO HOT. WAIT. LIKE SOUP."',full:'"GOOD. NOW LUNCH."',crash:'"DROPPED MY BUN."'},
+    sold:'SOLD! TO THE BEAR WITH THE CRUMBS.',biscuit:['NO DISCOUNT. HAVE A BISCUIT.','YOU AGAIN, BIG LAD. BISCUIT. SAME PRICES.','WIPE YOUR PAWS. BISCUIT\'S ON THE COUNTER.']}
+};
 const UPCOST=[{r:800,n:2,g:0},{r:2000,n:3,g:1},{r:4500,n:4,g:2}];
 const PARTS={bulkhead:'BULKHEAD',winch:'CARGO WINCH',vine:'STITCH-VINE',amber:'AMBER SEALANT',prism:'WISHING PRISM',frost:'FROST COIL',storm:'STORM HEART'};
 const GRADES=['BATTERED','GOOD','PRISTINE'];

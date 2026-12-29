@@ -3,7 +3,12 @@ const RAW=(()=>{try{return JSON.parse(store.get('save'))||{}}catch(e){return{}}}
 const SAVE=Object.assign({rv:0,junk:{rust:0},parts:{},ups:{},ship:'krug',best:{junk:0,time:0,level:0,parts:0},price:{rust:1},runs:0,method:-1},RAW);
 for(const u of UPS){SAVE.ups[u.k]=clamp(SAVE.ups[u.k]|0,0,3);SAVE.parts[u.p]=SAVE.parts[u.p]||[0,0,0]}
 const saveNow=()=>store.set('save',JSON.stringify(SAVE));
-const stat=k=>{const u=UPS.find(u=>u.k===k);return u.v[SAVE.ups[k]]};
+if(!SHIPS[SAVE.ship])SAVE.ship='krug';
+const ship=()=>SHIPS[SAVE.ship];
+const statAt=(k,l)=>{const v=UPS.find(u=>u.k===k).v[l],m=ship()[k==='cool'?'fire':k]||1;return m===1?v:k==='cool'?v*m:round(v*m)};
+const stat=k=>statAt(k,SAVE.ups[k]);
+function setShip(k){if(!SHIPS[k])return;SAVE.ship=k;G.s.hull=stat('hull');G.plates=4;G.face='idle';G.calm=0;saveNow()} // money, junk and upgrades stay put
+function bark(k,c=C.gold){const t=ship().say[k];if(!t||G.time<(G.barkT||0))return;G.barkT=G.time+(k==='crash'?0:6);say(t,c,2.6)}
 const G={mode:'title',scene:'planet',W:null,time:0,
   s:{p:[1000,60,600],h:0,pt:0,bank:0,roll:0,rollT:0,rollDir:1,rollCd:0,v:128,kick:[0,0,0],hull:100,heat:0,locked:0,inv:0,hurt:0,boost:0,shootCd:0},
   in:{x:0,y:0,boost:0,fire:0,idle:0},st:{x:0,y:0},
@@ -12,7 +17,7 @@ const G={mode:'title',scene:'planet',W:null,time:0,
 const rel=(e,p=G.s.p)=>G.scene==='planet'?[wrapD(e[0]-p[0]),e[1]-p[1],wrapD(e[2]-p[2])]:[e[0]-p[0],e[1]-p[1],e[2]-p[2]];
 const fwdOf=(h,p)=>[sin(h)*cos(p),sin(p),cos(h)*cos(p)];
 function say(t,c=C.ivory,d=2.2,big=0){G.msg=G.msg.filter(m=>m.t!==t);G.msg.push({t,c,d,big});if(G.msg.length>3)G.msg.shift()}
-function face(f,t=1.2){G.face=f;G.faceT=t}
+function face(f,t=1.2){if(G.face==='nap'&&f!=='nap')G.calm=0;G.face=f;G.faceT=t}
 
 // ---- the world as physics sees it: the same heights and the same shapes as the picture
 function groundH(x,z){const H=G.W.H;x/=6;z/=6;const i=floor(x),j=floor(z),a=x-i,b=z-j,k=(p,q)=>H[((q&1023)<<10)+(p&1023)];return(k(i,j)*(1-a)+k(i+1,j)*a)*(1-b)+(k(i,j+1)*(1-a)+k(i+1,j+1)*a)*b}
@@ -53,7 +58,7 @@ function onTrench(i,s,y){const t=RUSTMAW.trenches[i],[c,d]=trenchAt(t,s);return{
 
 // ---- runs
 const newRun=()=>({t:0,level:1,top:1,junk:0,parts:[],kills:0,warned:0});
-function resetShip(){const s=G.s;s.hull=stat('hull');s.heat=0;s.locked=0;s.inv=1;s.kick=[0,0,0];s.rollT=0;G.plates=4;G.combo=0;G.shots=[];G.bolts=[];G.junk=[];G.loose=[];G.geys=[];G.warden=null}
+function resetShip(){const s=G.s;G.marks=[];G.gulp=0;G.calm=0;s.hull=stat('hull');s.heat=0;s.locked=0;s.inv=1;s.kick=[0,0,0];s.rollT=0;G.plates=4;G.combo=0;G.shots=[];G.bolts=[];G.junk=[];G.loose=[];G.geys=[];G.warden=null}
 function startGame(){ // from the title: straight into the clouds above Rustmaw
   G.mode='fly';resetShip();G.run=newRun();dropIn(0,3000);G.hint=0;
 }
@@ -75,12 +80,12 @@ const BALLS=[0,0,0,1800,-13000,1600,9000,1300,13500,-900,8000,1200];
 // ---- hurting and dying
 function hurt(n,why,by){
   const s=G.s;if(s.inv>0||G.mode!=='fly')return;if(by)n*=T.hitMul[min(5,G.run.level)-1];
-  s.hull-=n;s.hurt=T.patchPause;s.inv=.35;G.flash=[1,.35,.16,.9];G.shake=max(G.shake,.9);face('wince',1);SFX.hit();
+  s.hull-=n;s.hurt=T.patchPause;s.inv=.35;G.flash=[1,.35,.16,.9];G.shake=max(G.shake,.9);face('wince',1);SFX.hit();if(why==='FLEW INTO THE SCENERY'&&s.hull>0)bark('wall');
   for(let i=0;i<10;i++)puff(3,[s.p[0]+rnd(-4,4),s.p[1]+rnd(-2,2),s.p[2]+rnd(-4,4)],.35,.5,[1,.7,.35],[rnd(-50,50),rnd(-20,60),rnd(-50,50)],1);
   if(s.hull<=0)wreckShip(why);
 }
 function wreckShip(why){
-  const s=G.s;s.hull=0;G.mode='crash';G.crashT=0;G.why=why;boom(s.p,1.7);face('betrayed',5);
+  const s=G.s;s.hull=0;G.mode='crash';G.crashT=0;G.why=why;boom(s.p,1.7);face('betrayed',5);G.barkT=0;bark('crash');
   const lost=round(SAVE.junk.rust*T.wreckLoss);SAVE.junk.rust-=lost;G.run.lost=lost;G.run.lostParts=G.run.parts.length;G.run.parts=[];G.run.wrecked=1;saveNow();
 }
 function finishRun(){
@@ -111,14 +116,16 @@ function kill(t){
   if(t.type==='tank')for(const o of G.near)if(!o.dead&&o!==t&&o.type!=='battery'&&hypot(...rel(o.p,t.p))<27)o.fuse=.12+random()*.18;
   face('grin',1.5);
 }
-function hitTarget(t,p){if(t.dead)return;t.hp-=t.type==='battery'?T.hp.battery/stat('bolts'):T.hp.battery/stat('bolts');t.lit=.12;for(let i=0;i<4;i++)puff(3,p,.4,.3,[1,.85,.5],[rnd(-45,45),rnd(0,55),rnd(-45,45)],60,1);SFX.clank();if(t.hp<=0.001)kill(t)}
+function hitTarget(t,p,k=1){if(t.dead)return;t.hp-=k*T.hp.battery/stat('bolts');t.lit=.12;for(let i=0;i<4;i++)puff(3,p,.4,.3,[1,.85,.5],[rnd(-45,45),rnd(0,55),rnd(-45,45)],60,1);SFX.clank();if(t.hp<=0.001)kill(t)}
 function gainJunk(n){
-  const cap=stat('hold'),a=SAVE.junk.rust;SAVE.junk.rust=min(cap,a+n);const got=SAVE.junk.rust-a;if(G.run)G.run.junk+=got;
-  if(a<cap&&SAVE.junk.rust>=cap){say('HOLD FULL',C.gold,3,1);say('STAY FOR PARTS, OR GET OUT?',C.ivory,3);SFX.part()}
+  const cap=stat('hold'),a=SAVE.junk.rust;SAVE.junk.rust=max(a,min(cap,a+n));G.gulp=.5;const got=SAVE.junk.rust-a;if(G.run)G.run.junk+=got;
+  if(a<cap&&SAVE.junk.rust>=cap){say('HOLD FULL',C.gold,3,1);G.barkT=0;bark('full');say('STAY FOR PARTS, OR GET OUT?',C.ivory,3);SFX.part()}
 }
 // ---- one step of the world
 function step(dt){
-  const s=G.s;G.time+=dt;G.faceT-=dt;if(G.faceT<0)G.face='idle';
+  const s=G.s;G.time+=dt;G.faceT-=dt;G.gulp=max(0,(G.gulp||0)-dt);
+  if(G.faceT<0){G.calm=(G.calm||0)+dt;if(G.in.fire||G.in.boost||G.mode!=='fly')G.calm=0;G.face=G.calm>14&&SAVE.ship==='panda'?'nap':'idle'}
+  for(const m of G.marks||[])m.t+=dt;if(G.marks&&G.marks.length&&G.marks[0].t>9)G.marks.shift();
   for(const m of G.msg)m.d-=dt;G.msg=G.msg.filter(m=>m.d>0);
   G.flash[3]=max(0,G.flash[3]-dt*2.4);G.shake=max(0,G.shake-dt*2.2);if(G.glance>0)G.glance-=dt;
   stepParticles(dt);
@@ -133,8 +140,8 @@ function step(dt){
   if(title||(G.assist&&planet)){[tx,ty]=autoSteer(title?34:44);if(G.assist&&s.p[1]<75&&abs(s.pt)<.12)G.assist=0}
   else if(!planet&&idle&&I.idle>.7){const goal=G.left?STATION:[0,0,0],d=rel(goal),e=wrapA(atan2(d[0],d[2])-s.h),v=atan2(d[1],hypot(d[0],d[2]))-s.pt;tx=clamp(e*1.6,-1,1)*T.drift*1.6;ty=clamp(v*2,-1,1)*T.drift*1.6}
   const st=G.st,k=min(1,dt*9);st.x+=(tx-st.x)*k;st.y+=(ty-st.y)*k;
-  const bo=(I.boost&&!title)?1:0;if(bo&&!s.boostOn)SFX.boost();s.boostOn=bo;s.boost+=(bo-s.boost)*min(1,dt*4);if(bo&&G.faceT<0)G.face='bellow';
-  const tr=lerp(T.turn,T.turnBoost,s.boost);let yaw=st.x*tr,pit=st.y*T.pitch;
+  const bo=(I.boost&&!title)?1:0;if(bo&&!s.boostOn)SFX[SAVE.ship==='panda'?'kettle':'boost']();s.boostOn=bo;s.boost+=(bo-s.boost)*min(1,dt*4);if(bo&&G.faceT<0)G.face='bellow';
+  const tr=lerp(T.turn,T.turnBoost,s.boost)*ship().turn;let yaw=st.x*tr,pit=st.y*T.pitch*ship().turn;
   if(planet&&!title){
     if(abs(st.y)<.08&&!G.assist)pit-=clamp(s.pt*1.5,-.8,.8);
     // a gentle nudge back to the middle of the trench
@@ -145,7 +152,7 @@ function step(dt){
   // barrel roll
   s.rollCd-=dt;if(I.roll){I.roll=0;if(s.rollT<=0&&s.rollCd<=0&&!title){s.rollT=T.rollTime;s.rollDir=st.x<-.1?-1:st.x>.1?1:random()<.5?-1:1;SFX.roll()}}
   if(s.rollT>0){s.rollT-=dt;s.roll=s.rollDir*TAU*smooth(0,1,1-s.rollT/T.rollTime);if(s.rollT<=0){s.roll=0;s.rollCd=T.rollCool}}
-  const top=lerp(T.cruise,stat('boost'),bo)*(G.grab>0?.35:1);G.grab=max(0,(G.grab||0)-dt);s.v+=(top-s.v)*min(1,dt*T.accel*(bo?1.5:1));
+  if(s.rollT>0)G.suck=.9;G.suck=max(0,(G.suck||0)-dt);const top=lerp(T.cruise,stat('boost'),bo)*(G.grab>0?.35:1);G.grab=max(0,(G.grab||0)-dt);s.v+=(top-s.v)*min(1,dt*T.accel*(bo?1.5:1));
   // move in short steps
   const f=fwdOf(s.h,s.pt),mv=[0,1,2].map(i=>(f[i]*s.v+s.kick[i])*dt+(i===0?cos(s.h)*(s.rollT>0?s.rollDir*34:0)*dt:i===2?-sin(s.h)*(s.rollT>0?s.rollDir*34:0)*dt:0));
   for(let i=0;i<3;i++)s.kick[i]*=1-min(1,dt*3.2);
@@ -153,7 +160,7 @@ function step(dt){
   for(let i=0;i<n;i++){
     const p=s.p;p[0]+=mv[0]/n;p[1]+=mv[1]/n;p[2]+=mv[2]/n;
     const hitId=planet?solid(p[0],p[1],p[2],T.shipRadius*.62):-1;if(hitId!==-1){
-      const ow=hitId>=0&&s.rollT>0&&!title&&G.W.owner.get(hitId);if(ow&&!ow.dead&&ow.hp<=T.hp.battery){kill(ow);say('RAMMED',C.gold,1);continue} // a rolling Scrapjaw goes through it
+      const ow=hitId>=0&&s.rollT>0&&ship().ram&&!title&&G.W.owner.get(hitId);if(ow&&!ow.dead&&ow.hp<=T.hp.battery){kill(ow);say('RAMMED',C.gold,1);continue} // a rolling Scrapjaw goes through it
       let g=0;const N=[...HITN];while(solid(p[0],p[1],p[2],T.shipRadius*.62)!==-1&&g++<14){p[0]+=HITN[0]*1.2;p[1]+=HITN[1]*1.2+.15;p[2]+=HITN[2]*1.2}
       if(g>=14)p[1]=max(p[1],groundH(p[0],p[2])+8)+6;
       const into=-(f[0]*N[0]+f[1]*N[1]+f[2]*N[2]);if(into>0){const d=f.map((x,j)=>x+N[j]*into*1.25),l=hypot(...d);s.h=atan2(d[0],d[2]);s.pt=clamp(Math.asin(clamp(d[1]/l,-1,1)),-.9,.9)}
@@ -190,10 +197,12 @@ function clock(dt){
 function guns(dt,title){
   const s=G.s,I=G.in;if(!s.locked&&I.fire&&!title&&(G.scene==='planet'||rel(STATION)[2]>1200||hypot(...rel(STATION))>1300)){
     s.heat+=dt/stat('cool');s.shootCd-=dt;
-    if(s.shootCd<=0){s.shootCd=1/T.boltsPerSec;const f=fwdOf(s.h,s.pt),t=G.target;let d=f;if(t){const lead=hypot(...rel(t.p))/T.boltSpeed,v=rel(t.p),l=hypot(...v);d=v.map(x=>x/l)}
-      G.bolts.push({p:[...s.p],v:d.map((x,i)=>x*(T.boltSpeed+s.v)),t:T.boltLife,sd:s.gunSide=-(s.gunSide||1)});SFX.gun();G.muz=.06;
+    if(s.shootCd<=0){const g=ship().gun;s.shootCd=1/g.rate;const f=fwdOf(s.h,s.pt),t=G.target;let d=f;if(t){const v=rel(t.p),l=hypot(...v);d=v.map(x=>x/l)}
+      G.bolts.push({p:[...s.p],v:d.map((x,i)=>x*(g.speed+s.v)),t:g.life,g,sd:s.gunSide=-(s.gunSide||1)});SFX[g.blast?'cracker':'gun']();G.muz=.06;
+      if(g.blast)for(const q of[-1,1])for(let i=0;i<3;i++)puff(4,[s.p[0]+cos(s.h)*2.4*q,s.p[1]+2,s.p[2]-sin(s.h)*2.4*q],rnd(.25,.5),rnd(.7,1.3),pick([K.scarf,K.yel,K.cream]),[f[0]*s.v*.8+rnd(-16,16),rnd(6,20),f[2]*s.v*.8+rnd(-16,16)],26); // paper streamers
+      else 
       puff(4,[s.p[0]+cos(s.h)*3*s.gunSide,s.p[1]-.4,s.p[2]-sin(s.h)*3*s.gunSide],.35,.6,K.brass,[f[0]*s.v+rnd(-9,9),12,f[2]*s.v+rnd(-9,9)],70)}
-    if(s.heat>=1){s.heat=1;s.locked=1;SFX.lock();say('GUNS LOCKED',C.hot,1.6);face('betrayed',2)}
+    if(s.heat>=1){s.heat=1;s.locked=1;SFX.lock();say('GUNS LOCKED',C.hot,1.6);bark('lock');face('betrayed',2)}
   }else s.heat=max(0,s.heat-dt*(s.locked?1/T.lockCool:T.coolRate));if(s.locked&&s.heat<=0)s.locked=0;
   G.muz=(G.muz||0)-dt;
   // help the aim a little: the target nearest the sights
@@ -205,12 +214,18 @@ function guns(dt,title){
     b.t-=dt;const n=4;
     for(let i=0;i<n&&b.t>0;i++){
       for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt/n;
-      for(const t of pool)if(!t.dead){const d=rel(t.p,b.p);if(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]<(t.r+3)**2){hitTarget(t,b.p);b.t=0;break}}
-      if(b.t>0&&G.scene==='planet'){const h=solid(b.p[0],b.p[1],b.p[2],.3,true);if(h!==-1){b.t=0;const o=h>=0&&G.W.owner.get(h);if(o&&!o.dead)hitTarget(o,b.p);else{for(let q=0;q<4;q++)puff(3,b.p,.4,.3,[1,.7,.3],[HITN[0]*50+rnd(-30,30),HITN[1]*50+rnd(-10,40),HITN[2]*50+rnd(-30,30)],70,1);puff(1,b.p,2.2,.8,[.1,.08,.1],[0,5,0])}}}
+      for(const t of pool)if(!t.dead){const d=rel(t.p,b.p);if(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]<(t.r+(b.g.blast?6:3))**2){b.t=0;if(b.g.blast)burst(b,pool,t);hitTarget(t,b.p,b.g.dmg);break}}
+      if(b.t>0&&G.scene==='planet'){const h=solid(b.p[0],b.p[1],b.p[2],.3,true);if(h!==-1){b.t=0;const o=h>=0&&G.W.owner.get(h);if(b.g.blast){if(!o||o.dead)pawMark(b.p,HITN);burst(b,pool,o)}if(o&&!o.dead)hitTarget(o,b.p,b.g.dmg);else if(!b.g.blast){for(let q=0;q<4;q++)puff(3,b.p,.4,.3,[1,.7,.3],[HITN[0]*50+rnd(-30,30),HITN[1]*50+rnd(-10,40),HITN[2]*50+rnd(-30,30)],70,1);puff(1,b.p,2.2,.8,[.1,.08,.1],[0,5,0])}}}
     }
   }
   G.bolts=G.bolts.filter(b=>b.t>0);
 }
+function burst(b,pool,hit){ // a firecracker shell: small, red and gold, and everything close by feels it
+  const p=[...b.p];puff(2,p,2,.28,[1,.8,.3],[0,0,0],0,0,34);for(let i=0;i<4;i++)puff(0,[p[0]+rnd(-3,3),p[1]+rnd(-3,3),p[2]+rnd(-3,3)],rnd(3,5.5),rnd(.25,.45),[1,1,1],[rnd(-9,9),rnd(0,14),rnd(-9,9)],0,0,6);
+  for(let i=0;i<9;i++)puff(3,p,.45,rnd(.3,.6),i&1?[1,.26,.14]:[1,.82,.3],[rnd(-80,80),rnd(-30,80),rnd(-80,80)],70,1);SFX.burst(clamp(1-hypot(...rel(p))/900,.15,1));
+  for(const t of pool)if(!t.dead&&t!==hit&&hypot(...rel(t.p,p))<t.r+b.g.blast)hitTarget(t,t.p,b.g.dmg*b.g.splash);
+}
+function pawMark(p,n){G.marks=G.marks||[];G.marks.push({p:p.map((x,i)=>x+n[i]*.7),n:[...n],t:0,a:random()*TAU});if(G.marks.length>16)G.marks.shift()}
 function clearSight(t){const d=rel(t.p),l=hypot(...d),k=max(0,1-(t.r+5)/l);return clearLine(G.s.p,d.map(x=>x*k))}
 function foes(dt,title){
   const s=G.s;G.nearT-=dt;if(G.nearT<=0){G.nearT=.25;G.near=G.tg.filter(t=>!t.dead&&abs(wrapD(t.p[0]-s.p[0]))<950&&abs(wrapD(t.p[2]-s.p[2]))<950)}
@@ -229,7 +244,7 @@ function foes(dt,title){
   for(const b of G.shots){
     b.t-=dt;for(let i=0;i<2&&b.t>0;i++){for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt/2;
       if(b.back){if(b.o&&!b.o.dead&&hypot(...rel(b.o.p,b.p))<14){b.o.hp-=3;b.t=0;if(b.o.hp<=0)kill(b.o)}}
-      else{const d=hypot(...rel(b.p));if(s.rollT>0&&d<17){b.back=1;const v=rel(b.o.p,b.p),m=hypot(...v)||1;b.v=v.map(x=>x/m*T.shotSpeed*2);SFX.clank();say('DEFLECTED',C.green,.9)}else if(d<5.2){b.t=0;hurt(T.dmg.shot,'SHOT DOWN BY A BATTERY',true);if(G.mode!=='fly')return}}
+      else{const d=hypot(...rel(b.p));if(s.rollT>0&&d<17){b.back=1;const v=rel(b.o.p,b.p),m=hypot(...v)||1;b.v=v.map(x=>x/m*T.shotSpeed*2);SFX.clank();say('DEFLECTED',C.green,.9)}else if(d<19&&!b.near){b.near=1;if(G.face==='nap')face('wake',1.6);G.calm=0}else if(d<5.2){b.t=0;hurt(T.dmg.shot,'SHOT DOWN BY A BATTERY',true);if(G.mode!=='fly')return}}
       if(solid(b.p[0],b.p[1],b.p[2],.2,true)!==-1&&b.t<3.9)b.t=0}
   }
   G.shots=G.shots.filter(b=>b.t>0);
@@ -253,21 +268,22 @@ function wardenStep(dt){
   if(D<27){hurt(T.dmg.crash*1.5,'FLEW INTO THE REPO CRANE');s.kick=d.map(x=>x/D*90)}
 }
 function pickups(dt){
-  const s=G.s,f=fwdOf(s.h,s.pt);
+  const s=G.s,f=fwdOf(s.h,s.pt),suck=G.suck>0&&ship().suck||0; // the Second Breakfast rolls to swallow everything nearby
   for(const j of G.junk){
     j.t+=dt;j.r+=dt*1.3;const d=rel(s.p,j.p),l=hypot(...d);
-    if(j.t>.35&&l<430){const q=min(1,(j.t-.35)*1.6),sp=(s.v+170)*q;for(let i=0;i<3;i++)j.v[i]+=(d[i]/l*sp+0-j.v[i])*min(1,dt*7*q)}else j.v[1]-=60*dt;
+    if(j.t>(suck?.1:.35)&&l<max(430,suck)){const q=suck?1:min(1,(j.t-.35)*1.6),sp=(s.v+(suck?420:170))*q;for(let i=0;i<3;i++)j.v[i]+=(d[i]/l*sp+0-j.v[i])*min(1,dt*7*q)}else j.v[1]-=60*dt;
     for(let i=0;i<3;i++)j.p[i]+=j.v[i]*dt;if(G.scene==='planet'&&j.t<.6){const g=groundH(j.p[0],j.p[2])+1;if(j.p[1]<g){j.p[1]=g;j.v[1]=abs(j.v[1])*.4}}
     if(l<9){j.t=99;gainJunk(j.n);G.clat=(G.clat||0)-1;SFX.clank()}
   }
   G.junk=G.junk.filter(j=>j.t<7);if(G.junk.length>200)G.junk.splice(0,G.junk.length-200);
-  for(const p of G.loose){p.t-=dt;const d=rel(s.p,p.p),l=hypot(...d);if(l<62)for(let i=0;i<3;i++)p.p[i]+=d[i]/l*min(l,(s.v+60)*dt);
+  for(const p of G.loose){p.t-=dt;const d=rel(s.p,p.p),l=hypot(...d);if(l<(suck?300:62))for(let i=0;i<3;i++)p.p[i]+=d[i]/l*min(l,(s.v+(suck?200:60))*dt);
     if(l<11){p.t=-1;if(G.run)G.run.parts.push({k:p.k,g:p.g});say('+ '+GRADES[p.g]+' '+PARTS[p.k],C.green,2.4);SFX.part();face('grin',2)}}
   G.loose=G.loose.filter(p=>p.t>0);
 }
 function deco(dt){ // smoke, embers, torn plates
   const s=G.s,h=s.hull/stat('hull'),f=fwdOf(s.h,s.pt);
-  const want=h>.75?4:h>.55?3:h>.36?2:h>.18?1:0;if(want<G.plates){G.plates--;const o=MODELS.platePos?MODELS.platePos[G.plates]:[0,1,0];SFX.clank();SFX.hit();for(let i=0;i<4;i++)puff(4,[s.p[0]+o[0]*cos(s.h),s.p[1]+o[1],s.p[2]-o[0]*sin(s.h)],1.6,1.3,pick([K.steel,K.red,K.yel]),[f[0]*s.v*.5+rnd(-20,20),rnd(10,40),f[2]*s.v*.5+rnd(-20,20)],60)}else if(want>G.plates&&h>.9)G.plates=4;
+  if(SAVE.ship==='panda'){G.ringT=(G.ringT||0)-dt;if(G.ringT<0){G.ringT=s.boost>.5?.2:.42;puff(2,[s.p[0]-f[0]*13,s.p[1]-f[1]*13+.3,s.p[2]-f[2]*13],.6,.75,s.boost>.5?[.45,.8,1]:[1,.80,.58],[f[0]*s.v*.45,3,f[2]*s.v*.45],0,0,4.6)}} // smoke rings
+  const want=h>.75?4:h>.55?3:h>.36?2:h>.18?1:0;if(want<G.plates){G.plates--;const o=MODELS[SAVE.ship]?MODELS[SAVE.ship].platePos[G.plates]:[0,1,0];SFX.clank();SFX.hit();for(let i=0;i<4;i++)puff(4,[s.p[0]+o[0]*cos(s.h),s.p[1]+o[1],s.p[2]-o[0]*sin(s.h)],1.6,1.3,pick(SAVE.ship==='panda'?[K.steel,K.copper,K.bamboo]:[K.steel,K.red,K.yel]),[f[0]*s.v*.5+rnd(-20,20),rnd(10,40),f[2]*s.v*.5+rnd(-20,20)],60)}else if(want>G.plates&&h>.9)G.plates=4;
   if(h<.55&&random()<dt*(1-h)*42)puff(1,[s.p[0]-f[0]*6,s.p[1]+1.5,s.p[2]-f[2]*6],.9,.9,h<.3?[.12,.09,.12]:[.34,.30,.34],[f[0]*s.v*.55,14,f[2]*s.v*.55],0,0,3);
   if(h<.3&&random()<dt*22)puff(6,[s.p[0]-f[0]*4,s.p[1]+1,s.p[2]-f[2]*4],.45,.6,[1,.5,.15],[f[0]*s.v*.6+rnd(-12,12),rnd(5,25),f[2]*s.v*.6+rnd(-12,12)],20);
   if(G.scene!=='planet')return;

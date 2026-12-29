@@ -7,11 +7,12 @@ A fast 3D arcade flight game about blowing things up for junk. Dive in, blow thi
 ## What is in it so far
 
 - Rustmaw, the scrapyard planet
-- Krug Halftusk and the Scrapjaw
+- Krug Halftusk in the Scrapjaw: twin autocannons, and barrel rolls that ram
+- Bo Dozer in the Second Breakfast: a tougher hull, a much bigger hold, firecracker shells that burst, and barrel rolls that suck in junk
 - The five-level danger clock, slag geysers and the Repo Crane
 - The Pawnjaw, Old Mag's shop: sell, buy and upgrade
 
-The other five planets, the elf and the panda come next, one at a time.
+Pick a pilot on the title screen, or swap for free at the Pawnjaw. The other five planets and the elf come next, one at a time.
 
 ## Controls
 
