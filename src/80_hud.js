@@ -25,7 +25,7 @@ function plot(key,w,h,fn){if(PORT[key])return PORT[key];const c=document.createE
   const P={r:(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},e:(cx,cy,rx,ry,col)=>{x.fillStyle=col;for(let j=-Math.ceil(ry);j<=ry;j++){const q=1-(j*j)/(ry*ry);if(q<0)continue;const k=round(rx*sqrt(q));x.fillRect(round(cx-k),round(cy+j),k*2+1,1)}},
     l:(a,b,c,d,col,t=1)=>{x.fillStyle=col;const n=max(abs(c-a),abs(d-b),1);for(let i=0;i<=n;i++)x.fillRect(round(a+(c-a)*i/n),round(b+(d-b)*i/n),t,t)}};fn(P,x);return PORT[key]=c}
 function ungaFace(f,blink,sweat){return plot('k'+f+blink+sweat,44,44,P=>{
-  const g=UNGA.skin,gl=UNGA.skinLight,gd=UNGA.skinDark,iv=UNGA.tusk,k='#1B1618';P.r(0,0,44,44,'#1B2036');P.e(33,12,13,13,'#2A2A3E');P.e(35,10,9,9,UNGA.backdrop);P.l(28,4,38,17,UNGA.flame);
+  const g=UNGA.skin,gl=UNGA.skinLight,gd=UNGA.skinDark,iv=UNGA.teeth,k='#1B1618';P.r(0,0,44,44,'#1B2036');P.e(33,12,13,13,'#2A2A3E');P.e(35,10,9,9,UNGA.backdrop);P.l(28,4,38,17,UNGA.flame);
   P.e(22,46,19,10,UNGA.coat);P.e(22,45,14,8,UNGA.capDark);P.r(10,38,24,2,UNGA.panel);for(let i=0;i<6;i++)P.r(10+i*4,38,2,2,k);
   P.e(5,22,5,4,gd);P.e(39,22,5,4,gd);P.l(0,18,6,22,g,3);P.l(41,18,36,22,g,3);P.r(2,20,2,3,C.gold);
   P.e(22,24,15,14,gd);P.e(22,23,14,13,g);P.e(18,19,8,6,gl);P.e(22,31,12,7,g);P.e(22,13,14,7,UNGA.cap);P.r(8,12,29,3,UNGA.capDark);P.l(12,8,31,8,UNGA.capLight);
@@ -34,7 +34,6 @@ function ungaFace(f,blink,sweat){return plot('k'+f+blink+sweat,44,44,P=>{
   P.l(27,16,31,23,'#CFE4EE');P.l(30,18,28,21,'#CFE4EE');
   if(f=='betrayed'){P.l(9,13,17,10,k,2);P.l(26,10,34,13,k,2)}else{P.l(9,11,18,15,k,2);P.l(25,15,34,11,k,2)}
   P.e(22,27,3,2,gd);P.r(20,27,1,1,k);P.r(24,27,1,1,k);
-  for(const[x,q]of[[8,1],[33,-1]])for(let i=0;i<2;i++)P.l(x,27+i*3,x+3,27+i*3+q,UNGA.paint,2);P.r(21,14,3,3,UNGA.paint); // war paint
   if(f=='bellow'){P.e(22,35,9,6,k);P.e(22,38,5,2,'#A8281E');for(let i=0;i<5;i++)P.r(15+i*3,30,2,2,iv)}
   else if(f=='grin'){P.r(12,31,21,6,k);P.r(11,30,2,3,k);P.r(32,30,2,3,k);for(let i=0;i<7;i++)P.r(13+i*3,31+(i&1),2,3,iv);}
   else if(f=='wince'){P.r(14,33,17,4,k);for(let i=0;i<5;i++)P.r(15+i*3,34,2,2,iv)}
@@ -261,7 +260,7 @@ function cockpitArt(){const w=U.w,h=U.h,key='cock'+SAVE.ship+w+'x'+h;return plot
   P.l(round(w*.72),6,round(w*.66),24,'#CFE4EE55');P.l(round(w*.66),24,round(w*.70),33,'#CFE4EE55');P.l(round(w*.66),24,round(w*.61),29,'#CFE4EE55');for(let i=0;i<4;i++)P.l(round(w*.2)+i*5,8,round(w*.2)-26+i*5,48,'#CFE4EE18',2);
   // dash: two bent plates that never matched
   for(let y=top;y<h;y++){const k=y-top,e=round(max(0,14-k)*w*.012);P.r(e,y,w-e*2,1,k<2?C.soot:k<4?stl:st)}
-  for(let i=0;i<w;i+=2){const dy=round(6*Math.sin(i/w*PI));if(dy)P.r(i,top-dy,2,dy+1,i>w*.55?UNGA.hullDark:st);P.r(i,top-dy-1,2,1,C.soot)}
+  for(let i=0;i<w;i+=2){const dy=round(6*Math.sin(i/w*PI));if(dy)P.r(i,top-dy,2,dy+1,i>w*.55?UNGA.dash:st);P.r(i,top-dy-1,2,1,C.soot)}
   P.r(round(w*.55),top+2,round(w*.45),7,UNGA.hull);P.r(0,top+2,round(w*.55),7,stl);
   for(let i=6;i<w;i+=17){P.r(i,top+4,3,3,C.soot);P.r(i,top+4,2,2,'#B8B0A8')}
   // below the dials on a tall screen: patched plates, a snack tin, tally scratches and a photo of a tank exploding
