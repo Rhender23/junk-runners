@@ -160,7 +160,7 @@ function step(dt){
   for(let i=0;i<n;i++){
     const p=s.p;p[0]+=mv[0]/n;p[1]+=mv[1]/n;p[2]+=mv[2]/n;
     const hitId=planet?solid(p[0],p[1],p[2],T.shipRadius*.62):-1;if(hitId!==-1){
-      const ow=hitId>=0&&s.rollT>0&&ship().ram&&!title&&G.W.owner.get(hitId);if(ow&&!ow.dead&&ow.hp<=T.hp.battery){kill(ow);say('RAMMED',C.gold,1);continue} // a rolling Scrapjaw goes through it
+      const ow=hitId>=0&&s.rollT>0&&ship().ram&&!title&&G.W.owner.get(hitId);if(ow&&!ow.dead&&ow.hp<=T.hp.battery){kill(ow);say('SAWN UP',C.gold,1);SFX.saw();continue} // the buzz saw goes through it
       let g=0;const N=[...HITN];while(solid(p[0],p[1],p[2],T.shipRadius*.62)!==-1&&g++<14){p[0]+=HITN[0]*1.2;p[1]+=HITN[1]*1.2+.15;p[2]+=HITN[2]*1.2}
       if(g>=14)p[1]=max(p[1],groundH(p[0],p[2])+8)+6;
       const into=-(f[0]*N[0]+f[1]*N[1]+f[2]*N[2]);if(into>0){const d=f.map((x,j)=>x+N[j]*into*1.25),l=hypot(...d);s.h=atan2(d[0],d[2]);s.pt=clamp(Math.asin(clamp(d[1]/l,-1,1)),-.9,.9)}
@@ -233,7 +233,7 @@ function foes(dt,title){
   for(const t of G.near){
     if(t.dead)continue;if(t.lit>0)t.lit-=dt;if(t.fuse!==undefined){t.fuse-=dt;if(t.fuse<=0){t.fuse=undefined;kill(t);continue}}
     if(title)continue;
-    if(t.type==='mine'||t.type==='rock'){const d=hypot(...rel(t.p));if(d<t.r+4.5){const ram=s.rollT>0;kill(t);if(ram){say('RAMMED',C.gold,1);continue}hurt(T.dmg[t.type],t.type==='mine'?'HIT A MINE':'HIT AN ASTEROID',true);if(G.mode!=='fly')return}continue}
+    if(t.type==='mine'||t.type==='rock'){const d=hypot(...rel(t.p));if(d<t.r+4.5){const ram=s.rollT>0&&ship().ram;kill(t);if(ram){say('SAWN UP',C.gold,1);SFX.saw();continue}hurt(T.dmg[t.type],t.type==='mine'?'HIT A MINE':'HIT AN ASTEROID',true);if(G.mode!=='fly')return}continue}
     if(t.type!=='battery'||t.wake>awake)continue;
     const d=rel(s.p,t.p),l=hypot(...d);t.aim=atan2(d[0],d[2]);t.el=Math.asin(clamp(d[1]/l,-1,1));
     if(t.warn>0){t.warn-=dt;if(t.warn<=0){ // fire, leading the ship
@@ -283,7 +283,7 @@ function pickups(dt){
 function deco(dt){ // smoke, embers, torn plates
   const s=G.s,h=s.hull/stat('hull'),f=fwdOf(s.h,s.pt);
   if(SAVE.ship==='panda'){G.ringT=(G.ringT||0)-dt;if(G.ringT<0){G.ringT=s.boost>.5?.2:.42;puff(2,[s.p[0]-f[0]*13,s.p[1]-f[1]*13+.3,s.p[2]-f[2]*13],.6,.75,s.boost>.5?[.45,.8,1]:[1,.80,.58],[f[0]*s.v*.45,3,f[2]*s.v*.45],0,0,4.6)}} // smoke rings
-  const want=h>.75?4:h>.55?3:h>.36?2:h>.18?1:0;if(want<G.plates){G.plates--;const o=MODELS[SAVE.ship]?MODELS[SAVE.ship].platePos[G.plates]:[0,1,0];SFX.clank();SFX.hit();for(let i=0;i<4;i++)puff(4,[s.p[0]+o[0]*cos(s.h),s.p[1]+o[1],s.p[2]-o[0]*sin(s.h)],1.6,1.3,pick(SAVE.ship==='panda'?[K.steel,K.copper,K.bamboo]:[K.kMetal,K.kHull,K.kPanel]),[f[0]*s.v*.5+rnd(-20,20),rnd(10,40),f[2]*s.v*.5+rnd(-20,20)],60)}else if(want>G.plates&&h>.9)G.plates=4;
+  const want=h>.75?4:h>.55?3:h>.36?2:h>.18?1:0;if(want<G.plates){G.plates--;const o=MODELS[SAVE.ship]?MODELS[SAVE.ship].platePos[G.plates]:[0,1,0];SFX.clank();SFX.hit();for(let i=0;i<4;i++)puff(4,[s.p[0]+o[0]*cos(s.h),s.p[1]+o[1],s.p[2]-o[0]*sin(s.h)],1.6,1.3,pick(SAVE.ship==='panda'?[K.steel,K.copper,K.bamboo]:[K.u_metal,K.u_hull,K.u_cream]),[f[0]*s.v*.5+rnd(-20,20),rnd(10,40),f[2]*s.v*.5+rnd(-20,20)],60)}else if(want>G.plates&&h>.9)G.plates=4;
   if(h<.55&&random()<dt*(1-h)*42)puff(1,[s.p[0]-f[0]*6,s.p[1]+1.5,s.p[2]-f[2]*6],.9,.9,h<.3?[.12,.09,.12]:[.34,.30,.34],[f[0]*s.v*.55,14,f[2]*s.v*.55],0,0,3);
   if(h<.3&&random()<dt*22)puff(6,[s.p[0]-f[0]*4,s.p[1]+1,s.p[2]-f[2]*4],.45,.6,[1,.5,.15],[f[0]*s.v*.6+rnd(-12,12),rnd(5,25),f[2]*s.v*.6+rnd(-12,12)],20);
   if(G.scene!=='planet')return;

@@ -116,7 +116,11 @@ function drawThings(t,cam,time){
       drawModel(Z.hatch,M4({r:b.r,f:b.f.map((x,i)=>x*c-b.u[i]*e),u:b.u.map((x,i)=>x*c+b.f[i]*e)},loc(0,-.5-.3*hf,3.5+.5*hf)),o);
       const w=.12*sin(time*7)-s.bank*.25,v=.10*sin(time*5.3)-.05,cw=cos(w),sw=sin(w);drawModel(Z.scarf,M4({r:b.r.map((x,i)=>x*cw-b.f[i]*sw),u:b.u,f:norm(b.f.map((x,i)=>x*cw+b.r[i]*sw-b.u[i]*v))},loc(.7,2.55,-1.0)),o);
       if(hf>.03){const k=.45+.75*sqrt(hf);drawModel(Z.loot,M4(sc(k),loc(1.35,2.0,-5.6)),o)}
-    }else if(hf>.03){const q=.35+.75*sqrt(hf);drawModel(Z.loot,M4(sc(q,.6+.4*q),loc(0,-.9+1.35*q-.3*hf,0)),o)}
+    }else{ // the junk heaps up in the truck bed, the saw spins, and a loose end of tape flaps
+      if(hf>.03)drawModel(Z.loot,M4({r:b.r.map(x=>x*(.8+.4*hf)),u:b.u.map(x=>x*(.35+1.05*hf)),f:b.f.map(x=>x*(.85+.3*hf))},loc(0,.95,-3.8)),o);
+      const z=time*(CALM?2:s.rollT>0?31:13)%TAU,cz=cos(z),sz=sin(z),u1=norm(b.r.map((x,i)=>x*.74+b.f[i]*.58+b.u[i]*.34)),r1=norm(cross(u1,b.u)),f1=cross(r1,u1); // set crooked, so it shows from every side
+      drawModel(Z.saw,M4({r:r1.map((x,i)=>x*cz+f1[i]*sz),u:u1,f:f1.map((x,i)=>x*cz-r1[i]*sz)},loc(0,.55,9.0)),o);
+      const w=.3+.22*sin(time*9),cw=cos(w),sw=sin(w);drawModel(Z.tail,M4({r:b.r.map((x,i)=>x*cw+b.f[i]*sw),u:b.u,f:b.f.map((x,i)=>x*cw-b.r[i]*sw)},loc(2.85,.1,2.4)),o)}
     const on=G.mode==='crash'?.15:1,col=H.plume[0].map((x,i)=>lerp(x,H.plume[1][i],s.boost));
     for(const[x,y,z,w]of H.eng){const L=(3.4+s.boost*6.5+s.v*.006)*(CALM?1:rnd(.85,1.12))*on*(w<.9?.8:w>1.2?1.15:1),a=b.f.map(v=>-v*L);part(loc(x,y,z).map((v,i)=>v+a[i]/2),w*(1+.25*s.boost),a,7,0,col,w*9)}
     if(G.muz>0)for(const q of H.muz)part(loc(...q),1.3,null,0,.12,[1,1,1],time%1)}

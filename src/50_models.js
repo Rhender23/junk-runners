@@ -20,57 +20,13 @@ class Mesh{
   // checkerboard on a flat four-sided panel
   check(a,b,c,d,n,m,ctr,A=K.ivory,B=K.black){const L=(p,q,t)=>p.map((x,i)=>x+(q[i]-x)*t);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=(u,v)=>L(L(a,b,u),L(d,c,u),v);this.quad(q(i/n,j/m),q((i+1)/n,j/m),q((i+1)/n,(j+1)/m),q(i/n,(j+1)/m),(i+j)&1?A:B,0,ctr)}return this}
 }
-Object.assign(K,{kHull:hex(UNGA.hull),kDark:hex(UNGA.hullDark),kPanel:hex(UNGA.panel),kTusk:hex(UNGA.tusk),kMetal:hex(UNGA.metal),kBelly:hex(UNGA.belly),kSkin:hex(UNGA.skin),kCap:hex(UNGA.cap),kWire:hex(UNGA.wire)});
+for(const k in UNGA)if(UNGA[k][0]==='#')K['u_'+k]=hex(UNGA[k]);
 const MODELS={};
 function buildModels(){
-  let m;const KR=MODELS.unga={},BO=MODELS.panda={};
-  // ---- the Scrapjaw: two ships' worth of parts, no two sides alike
-  m=new Mesh();
-  m.loft(-6,0,.1,1.7,1.25,1,0,.1,1.9,1.35,K.kHull,0,{d:K.kMetal});m.loft(1,0,.1,1.9,1.35,5.6,0,.05,1.45,1.0,K.kHull,0,{d:K.kMetal,u:K.kPanel});
-  m.loft(-6.2,0,1.5,.9,.35,-1.6,0,1.75,1.0,.55,K.kMetal,1);                                   // spine behind the seat
-  for(const s of[-1,1]){m.loft(-1.9,s*1.05,1.75,.16,.5,1.6,s*1.0,1.5,.14,.3,K.kDark)}m.box(0,1.3,-.2,.9,.14,1.6,K.black); // open cockpit
-  m.hexa([[-.9,1.5,1.4],[.9,1.5,1.4],[.8,1.5,1.7],[-.8,1.5,1.7],[-.75,2.25,1.0],[.75,2.25,1.0],[.7,2.25,1.12],[-.7,2.25,1.12]],K.blue,1);
-  // grinning jaw
-  m.loft(5.0,0,.35,1.6,.62,8.2,0,.15,1.05,.42,K.kPanel,0,{d:K.black,f:K.kMetal});m.loft(4.6,0,-1.0,1.5,.34,8.5,0,-1.25,1.15,.25,K.kMetal,1,{u:K.black});
-  for(let i=0;i<5;i++){const x=-1.0+i*.5;m.tube([x,-.25,8.05],[x*1.02,-.85-.12*(i%2),8.25],.2,.01,4,K.kTusk);m.tube([x+.25,-1.05,8.3],[x+.25,-.5+.1*(i%2),8.45],.18,.01,4,K.kTusk)}
-  for(const s of[-1,1])for(let i=0;i<4;i++)m.tube([s*(1.45-.1*i),-.75,5.2+i*.8],[s*(1.45-.1*i),-.15,5.3+i*.8],.2,.01,4,K.kTusk);
-  for(const s of[-1,1]){m.box(s*1.35,.75,6.0,.1,.2,.35,K.kWire,3)}
-  // left wing: big, red, yellow panel. Right wing: stolen, steel, shorter
-  const wing=(s,span,z0,z1,tz0,tz1,ty,c1,c2)=>{const a=[s*1.6,.35,z0],b=[s*1.6,.35,z1],c=[s*span,ty,tz1],d=[s*span,ty,tz0],lo=p=>[p[0],p[1]-.38,p[2]],mid=(p,q,t)=>p.map((x,i)=>x+(q[i]-x)*t),ab=mid(a,d,.5),bc=mid(b,c,.5);
-    m.hexa([lo(a),lo(ab),ab,a,lo(b),lo(bc),bc,b],c1,0,{d:K.kMetal});m.hexa([lo(ab),lo(d),d,ab,lo(bc),lo(c),c,bc],c2,0,{d:K.kMetal})};
-  wing(-1,8.4,-4.6,2.2,-4.9,-1.6,.95,K.kHull,K.kPanel);wing(1,7.4,-5.2,1.2,-5.0,-2.4,.75,K.kMetal,K.kHull);
-  m.check([3.0,.63,-4.2],[4.6,.70,-4.4],[4.6,.70,-1.6],[3.0,.62,-1.2],4,6,[3.8,-3,-2.8]);
-  m.box(-5.6,.92,-3.2,1.2,.06,.3,K.black);m.box(-5.6,.90,-2.2,1.2,.06,.3,K.black);
-  // tusks
-  for(const[s,x,y]of[[-1,-8.4,.85],[1,7.4,.65]]){const p=[[x,y,-4.4],[x+s*.8,y+.3,-1.6],[x+s*1.0,y+1.2,1.1],[x+s*.5,y+2.5,2.9]],r=[.62,.55,.38,.02];for(let i=0;i<3;i++)m.tube(p[i],p[i+1],r[i],r[i+1],6,i?K.kTusk:K.kTusk);m.tube([x,y,-4.7],[x,y,-4.1],.8,.75,6,K.kMetal,1)}
-  // engines and pipes
-  m.tube([-1.75,.1,-7.6],[-1.75,.1,-2.6],1.32,1.1,10,K.kMetal,1,K.dark,0);m.tube([-1.75,.1,-7.9],[-1.75,.1,-6.9],1.5,1.42,10,K.kPanel,0,K.dark,0,K.black);m.tube([-1.75,.1,-7.98],[-1.75,.1,-7.7],1.08,1.05,10,K.slag,3);m.tube([-1.75,.1,-8.06],[-1.75,.1,-7.9],.62,.7,8,K.glow,4);
-  m.tube([1.8,-.05,-7.2],[1.8,-.05,-2.6],1.1,1.25,8,K.kDark,0,K.dark,0);m.tube([1.8,-.05,-7.5],[1.8,-.05,-6.8],1.26,1.2,8,K.kMetal,1,K.dark,0);m.tube([1.8,-.05,-7.6],[1.8,-.05,-7.3],.88,.85,8,K.slag,3);m.tube([1.8,-.05,-7.68],[1.8,-.05,-7.5],.48,.6,8,K.glow,4);
-  for(let i=0;i<3;i++){const z=-1.0-i*1.25;m.tube([1.9,.7,z],[2.6,1.5+.1*i,z-.6],.26,.26,6,K.kMetal,1);m.tube([2.6,1.5+.1*i,z-.6],[2.8,1.9+.1*i,z-2.0],.26,.32,6,K.kBelly,0,K.black)}
-  // fin, guns, loose wiring
-  m.hexa([[-.75,1.5,-6.4],[-.45,1.5,-6.4],[-.45,1.5,-3.4],[-.75,1.5,-3.4],[-1.1,4.3,-7.4],[-.95,4.3,-7.4],[-.95,4.3,-5.6],[-1.1,4.3,-5.6]],K.kHull);
-  m.check([-.42,1.9,-6.3],[-.42,1.9,-4.0],[-.88,4.0,-5.7],[-.88,4.0,-7.2],4,4,[-3,3,-5.6]);m.check([-.80,1.9,-6.3],[-.80,1.9,-4.0],[-1.14,4.0,-5.7],[-1.14,4.0,-7.2],4,4,[3,3,-5.6]);
-  for(const x of[-3.4,3.2]){m.box(x,-.35,-.6,.42,.42,1.5,K.kMetal,1);m.tube([x,-.35,.8],[x,-.35,4.0],.2,.17,6,K.dark,1,K.black);m.tube([x,-.35,3.5],[x,-.35,4.2],.3,.3,6,K.kPanel)}
-  m.tube([.9,1.4,-5.5],[1.8,1.0,-4.6],.09,.09,4,K.kWire);m.tube([-.9,1.6,-5],[-1.7,1.2,-4.2],.09,.09,4,K.kPanel);
-  KR.ship=mkModel(m.v);
-  // Unga in the seat, seen mostly from behind
-  m=new Mesh();m.loft(-1.3,0,1.75,.72,.5,.3,0,1.6,.62,.45,K.kCap);m.blob(0,2.75,-.45,.72,.66,.70,8,6,K.kSkin);m.blob(0,2.95,-.55,.76,.56,.74,8,5,K.kCap);m.box(0,2.72,.12,.62,.2,.2,K.glow,1);m.box(0,2.72,-.5,.78,.08,.75,K.black);
-  for(const s of[-1,1]){m.tube([s*.65,2.75,-.5],[s*1.45,3.05,-.75],.22,.02,5,K.kSkin);m.tube([s*.25,2.35,.2],[s*.34,s<0?2.85:2.6,.4],.1,.01,4,K.kTusk)}KR.pilot=mkModel(m.v);
-  // plates that tear off as the hull goes, in order
-  KR.plates=[()=>{m.box(-3.6,.72,-.9,1.1,.07,.9,K.kMetal,1)},()=>{m.box(1.0,1.62,-3.5,.7,.07,1.2,K.kHull)},()=>{m.box(5.6,.95,-3.6,1.0,.08,.8,K.kPanel)},()=>{m.loft(1.6,0,1.55,1.2,.08,4.8,0,1.25,.95,.08,K.kDark)}].map(f=>{m=new Mesh();f();return mkModel(m.v)});
-  KR.platePos=[[-3.6,.7,-.9],[1,1.6,-3.5],[5.6,.9,-3.6],[0,1.4,3.2]];
+  let m;const UN=MODELS.unga={},BO=MODELS.panda={};
   // three visible steps for each upgrade
   const up=(f)=>[1,2,3].map(l=>{m=new Mesh();const own=f(l);return mkModel((own||m).v)});
-  KR.up={
-    hull:up(l=>{for(const s of[-1,1])for(let i=0;i<l;i++)m.box(s*(2.0+.06*i),.35,3.2-i*2.0,.14,.75,.9,i&1?K.kPanel:K.kMetal,1)}),
-    hold:up(l=>{m.loft(-4.2,0,-1.7,1.2+.2*l,.4+.12*l,2.2,0,-1.6,1.0+.2*l,.35+.1*l,K.kBelly,0,{f:K.kPanel});for(let i=0;i<l;i++)m.box(0,-1.7,-3.4+i*2,1.3+.2*l,.5+.12*l,.12,K.kMetal,1)}),
-    patch:up(l=>{for(let i=0;i<l;i++){m.box(-1.3+i*.5,1.75,-5.2,.16,.35,.3,K.kSkin);m.box(-1.3+i*.5,2.2,-5.2,.2,.14,.24,K.kPanel)}}),
-    seal:up(l=>{for(let i=0;i<l;i++)m.tube([-1.95,-.2+i*.45,-1.5],[-1.75,-.2+i*.45,4],.12,.12,4,K.glow)}),
-    bolts:up(l=>{for(const x of[-3.4,3.2]){m.tube([x,-.35,3.9],[x,-.35,4.6+.4*l],.30+.07*l,.36+.07*l,6,K.brass,1,K.black)}}),
-    cool:up(l=>{for(const x of[-3.4,3.2])for(let i=0;i<l+1;i++)m.box(x,.0,.4-i*.55,.62,.5,.09,K.blue,1)}),
-    boost:up(l=>{for(let i=0;i<l;i++)m.tube([0,1.1-i*.75,-7.4],[0,1.1-i*.75,-5.4],.42,.34,6,K.brass,1,K.slag,4)})
-  };
-  m=new Mesh();for(let i=0;i<9;i++){const a=i*2.4;m.box(sin(a)*.8,-1.9+cos(a*1.7)*.35,-2.8+i*.62,.55,.45,.5,[K.kMetal,K.kBelly,K.kPanel,K.kDark][i%4])}m.blob(0,-1.8,-.8,1.5,.8,3.2,8,5,K.kCap,0,.15);KR.loot=mkModel(m.v);
+  buildUnga(UN,up);
   buildPanda(BO,up);
   // ---- enemies and scenery
   m=new Mesh();m.tube([0,0,0],[0,3.2,0],5.4,4.4,8,K.steel,1);m.blob(0,4.2,0,4.2,3.2,4.2,8,5,K.red);m.box(0,4.6,3.2,1.6,1.2,1.4,K.yel);for(const x of[-1.5,1.5]){m.tube([x,4.6,3],[x,4.6,11.5],.62,.5,6,K.dark,1,K.black);m.tube([x,4.6,10.4],[x,4.6,11.8],.85,.85,6,K.yel)}MODELS.turret=mkModel(m.v);
@@ -156,4 +112,73 @@ function buildPanda(BO,up){
   };
   m=new Mesh();for(let i=0;i<9;i++){const a=i*2.4;m.box(sin(a)*.9,.25+(i%3)*.4,cos(a)*.75,.5,.4,.45,[K.steel,K.srust,K.yel,K.dred][i%4])}m.tube([0,-.3,0],[0,.35,0],1.0,1.35,10,K.bamboo,0,K.dbam,0,K.dbam);BO.loot=mkModel(m.v);
   m=new Mesh();const pad=(x,z,r)=>m.tube([x,0,z],[x,.12,z],r,r*.9,7,K.soot);pad(0,-.8,2.3);pad(-1.0,-1.5,1.3);pad(1.0,-1.5,1.3);for(const[x,z]of[[-2.5,1.6],[-.9,2.7],[.9,2.7],[2.5,1.6]])pad(x,z,.85);MODELS.paw=mkModel(m.v);
+}
+
+// ---- Unga's ship: whatever was lying around, off at least six other ships
+function buildUnga(UN,up){
+  let m=new Mesh();const c=k=>K['u_'+k],pow=Math.pow,mid=[0,0,3];
+  // caution tape: a strip from a to b, w wide, in slanted black and yellow
+  const tape=(a,b,w,n,ctr=mid)=>{const P=(t,s)=>a.map((x,i)=>x+(b[i]-x)*clamp(t)+w[i]*s),sl=.6/n;for(let i=-1;i<n;i++)m.quad(P(i/n,0),P((i+1)/n,0),P((i+1)/n+sl,1),P(i/n+sl,1),i&1?c('black'):c('tape'),0,ctr)};
+  // painted flames on a flat panel. P(u,v): u runs from the front edge back, v across the panel
+  const flames=(P,tips)=>[['flameOut',1,1],['flameMid',.78,.66],['flameIn',.5,.34]].forEach(([k,L,W],h)=>tips.forEach(([v,w,u,t],n)=>{const N=7,at=(i,e)=>{const q=i/N,W2=w*W*.62*pow(1-q,.75);return P(q*u*L,clamp(v+t*q+.085*sin(q*7.5+n*2.1)*min(1,q*2.5)+e*W2),h)};for(let i=0;i<N;i++)m.quad(at(i,-1),at(i,1),at(i+1,1),at(i+1,-1),c(k),0,mid)}));
+  // 1: the tub of a dredger, with a nose welded on from something longer
+  m.loft(-5.6,0,-.1,1.8,1.1,2.2,0,-.1,2.05,1.05,c('hull'),0,{d:c('hullDark'),l:c('rust')});m.loft(2.1,0,-.1,1.1,.9,6.4,0,-.1,.95,.62,c('hullLight'),0,{d:c('hullDark')});
+  m.box(-.35,.86,3.5,.5,.05,.7,c('metal'),1);m.box(.4,.75,5.2,.4,.05,.45,c('rust'));for(const z of[2.3,4.4])m.box(0,.84-(z-2)*.05,z,1.05,.07,.09,c('black'));
+  // 2: the left front, off a racer. Black, with flames
+  m.box(-1.9,.1,4.6,.82,1.0,2.5,c('black'));m.box(-1.9,.1,7.14,.9,1.06,.12,c('metal'),1);
+  flames((u,v,h)=>[-2.75-h*.03,-.85+v*1.9,7.0-u*4.8],[[.16,.36,.72,.10],[.50,.42,1.0,-.06],[.84,.34,.80,.06]]);
+  flames((u,v,h)=>[-2.68+v*1.55,1.13+h*.03,7.0-u*4.8],[[.18,.38,.86,.05],[.52,.40,1.0,.10],[.85,.32,.66,-.05]]);
+  flames((u,v,h)=>[-2.7+v*1.6,-.9+u*1.75,7.29+h*.03],[[.2,.42,.85,-.04],[.55,.42,1,.05],[.86,.32,.7,.02]]);
+  // 3: the right front, off a road roller. Held on with caution tape
+  m.loft(2.1,1.9,.05,.85,.95,7.1,1.8,.05,.78,.88,c('hull'),0,{u:c('hullLight'),r:c('hull'),d:c('hullDark')});m.box(1.85,.05,7.15,.86,.96,.1,c('rust'));
+  tape([2.80,-.15,2.3],[2.66,.35,7.05],[0,.5,0],11);tape([2.82,.75,2.6],[2.68,-.75,6.6],[0,.42,0],9);
+  tape([1.05,1.06,3.1],[2.76,1.06,4.1],[0,0,.75],5);tape([1.05,1.02,6.4],[2.70,1.04,5.3],[0,0,.75],5);tape([1.02,-.35,7.29],[2.7,.55,7.29],[0,.5,0],5);
+  // 4: an open cab from a cargo truck, roll cage and all
+  m.box(0,.98,-.1,1.35,.08,1.8,c('black'));for(const s of[-1,1])m.loft(-1.9,s*1.42,1.35,.13,.55,1.7,s*1.36,1.25,.13,.42,s<0?c('cream'):c('blue'));m.loft(1.7,0,1.35,1.4,.5,2.15,0,1.15,1.35,.3,c('cream'),0,{f:c('metal')});
+  m.hexa([[-1.2,1.85,1.75],[1.2,1.85,1.75],[1.2,1.85,1.88],[-1.2,1.85,1.88],[-1.05,2.55,1.35],[1.05,2.55,1.35],[1.05,2.55,1.46],[-1.05,2.55,1.46]],c('blue'),1);
+  for(const s of[-1,1])m.tube([s*1.42,1.7,-1.7],[s*1.25,3.9,-1.9],.15,.15,6,c('tape'));m.tube([-1.32,3.9,-1.9],[1.32,3.9,-1.9],.16,.16,6,c('tape'));
+  // 5: a truck bed for the junk
+  for(const s of[-1,1])m.box(s*1.85,1.35,-3.8,.14,.6,1.75,s<0?c('rust'):c('olive'));m.box(0,1.35,-5.6,1.95,.6,.13,c('hull'));m.box(0,1.0,-3.8,1.75,.05,1.7,c('black'));m.box(-.5,1.4,-5.76,.7,.35,.04,c('metal'),1);
+  // 6: left wing, three lengths of three different wings, none quite in line
+  const slab=(x0,x1,y0,y1,b0,f0,b1,f1,k,d,h=.2)=>m.hexa([[x0,y0-h,b0],[x1,y1-h,b1],[x1,y1+h,b1],[x0,y0+h,b0],[x0,y0-h,f0],[x1,y1-h,f1],[x1,y1+h,f1],[x0,y0+h,f0]],c(k),0,{d:c(d)});
+  slab(-1.9,-4.2,-.05,.15,-4.4,2.0,-4.7,.9,'hull','hullDark',.26);slab(-4.0,-6.3,.28,.42,-5.2,.6,-5.3,-.7,'metal','rust',.17);slab(-6.1,-8.3,.30,.62,-4.6,-1.0,-5.4,-2.6,'hullLight','hullDark',.2);
+  m.box(-3.1,.36,-1.5,.75,.07,1.0,c('blue'));m.box(-5.1,.6,-2.6,.6,.05,.8,c('hull'));m.box(-7.1,.72,-3.2,.35,.05,1.0,c('cream'));for(const x of[-4.1,-6.2])m.box(x,.5,-2.3,.09,.1,2.5,c('black'));
+  // 7: right wing, two short planks off a crop duster, with a barrel on the end
+  slab(1.9,6.7,1.05,1.25,-3.6,-.6,-3.5,-.9,'hullLight','rust',.14);slab(1.9,6.9,-.85,-.75,-3.9,.4,-3.8,-.2,'olive','hullDark',.16);m.box(4.2,1.32,-2.1,.7,.05,1.3,c('rust'));m.box(5.6,1.38,-2.2,.3,.05,1.25,c('cream'));
+  for(const x of[3.4,5.6]){m.tube([x,-.75,-.7],[x+.4,1.1,-1.1],.1,.1,5,c('metal'),1);m.tube([x+.4,-.75,-3.3],[x,1.1,-3.2],.1,.1,5,c('metal'),1)}
+  m.tube([7.2,.2,-4.6],[7.2,.2,.6],.85,.85,9,c('blue'),0,c('metal'));for(const z of[-3.6,-.6])m.tube([7.2,.2,z],[7.2,.2,z+.35],.93,.93,9,c('rust'));m.tube([7.2,.2,.6],[7.2,.2,1.3],.7,.2,8,c('hull'));
+  // 8: one engine off a freighter, and two little ones to make up the difference
+  m.tube([-1.75,.25,-8.6],[-1.75,.25,-4.4],1.6,1.45,11,c('metal'),1,c('black'),0);m.tube([-1.75,.25,-6.6],[-1.75,.25,-5.6],1.72,1.72,11,c('hull'));m.tube([-1.75,.25,-9.1],[-1.75,.25,-8.4],1.78,1.68,11,c('rust'),0,c('black'));m.tube([-1.75,.25,-9.18],[-1.75,.25,-8.9],1.3,1.28,11,K.slag,3);m.tube([-1.75,.25,-9.26],[-1.75,.25,-9.1],.75,.85,9,K.glow,4);
+  for(const y of[1.0,-.7]){m.tube([1.95,y,-7.4],[1.95,y,-4.6],.8,.74,8,y>0?c('blue'):c('cream'),0,c('black'));m.tube([1.95,y,-7.7],[1.95,y,-7.2],.9,.84,8,c('hullDark'));m.tube([1.95,y,-7.78],[1.95,y,-7.5],.6,.6,8,K.slag,3);m.tube([1.95,y,-7.84],[1.95,y,-7.7],.34,.4,7,K.glow,4)}
+  // a tail fin off a mail plane, and half of another
+  m.hexa([[-.85,1.2,-6.6],[-.6,1.2,-6.6],[-.6,1.2,-4.6],[-.85,1.2,-4.6],[-1.35,4.1,-7.9],[-1.2,4.1,-7.9],[-1.2,4.1,-6.3],[-1.35,4.1,-6.3]],c('cream'));m.hexa([[-.93,2.0,-6.9],[-.72,2.0,-6.9],[-.72,2.0,-5.2],[-.93,2.0,-5.2],[-1.06,2.6,-7.2],[-.84,2.6,-7.2],[-.84,2.6,-5.5],[-1.06,2.6,-5.5]],c('hull'));
+  m.hexa([[1.0,1.5,-6.4],[1.2,1.5,-6.4],[1.2,1.5,-5.0],[1.0,1.5,-5.0],[1.5,2.9,-7.0],[1.65,2.9,-7.0],[1.65,2.5,-5.9],[1.5,2.5,-5.9]],c('olive'));
+  // rivet guns: a long one and a fat one
+  m.box(-4.4,-.5,-.6,.4,.4,1.5,c('metal'),1);m.tube([-4.4,-.55,.8],[-4.4,-.55,3.9],.22,.2,6,c('black'));m.tube([-4.4,-.55,3.2],[-4.4,-.55,3.9],.34,.34,6,c('rust'));m.box(4.7,-1.25,-.8,.5,.4,1.3,c('hull'));m.tube([4.7,-1.25,.4],[4.7,-1.25,2.5],.42,.42,8,c('metal'),1,c('black'));m.tube([4.7,-1.95,-.6],[4.7,-1.95,.4],.55,.55,8,c('olive'));
+  // the arms that hold the saw
+  for(const s of[-1,1]){m.loft(5.6,s*.75,0,.2,.26,8.9,s*.62,.5,.16,.2,c('metal'),1);m.box(s*.75,.05,6.4,.26,.36,.3,c('black'))}m.box(-.05,.75,6.0,.5,.35,.6,c('tape'));
+  UN.ship=mkModel(m.v);
+  // the buzz saw, spun about its own middle
+  m=new Mesh();const n=16,R0=2.35,R1=3.05;for(let i=0;i<n;i++){const A=i/n*TAU,B=(i+1)/n*TAU,p=(a,r,y)=>[cos(a)*r,y,sin(a)*r];for(const y of[-.12,.12]){m.quad(p(A,1.2,y),p(B,1.2,y),p(B,R0,y),p(A,R0,y),i%4?c('saw'):c('metal'),0,[0,0,0]);m.tri([0,y,0],p(A,1.2,y),p(B,1.2,y),c('hull'),0,[0,0,0]);m.tri(p(A,R0-.05,y),p(B,R0-.05,y),p(B+.05,R1,0),i&1?c('maskLight'):c('mask'),0,[0,0,0])}}
+  m.tube([0,-.34,0],[0,.34,0],.62,.62,8,c('hullDark'));m.tube([0,-.46,0],[0,.46,0],.28,.28,6,c('tape'));UN.saw=mkModel(m.v);
+  // a loose end of tape
+  m=new Mesh();for(let i=0;i<6;i++)m.loft(-1.0*(i+1),sin((i+1)*.8)*.22,-.07*(i+1),.05,.26,-1.0*i,sin(i*.8)*.22,-.07*i,.05,.26,i&1?c('black'):c('tape'));UN.tail=mkModel(m.v);
+  // Unga: square, wide, and in no hurry to turn his head
+  m=new Mesh();m.loft(-1.3,0,1.75,1.15,.75,.5,0,1.7,1.05,.7,c('apron'));for(const s of[-1,1])m.box(s*1.08,1.95,-.35,.32,.42,.6,c('skin'));m.box(0,2.95,-.35,.74,.66,.66,c('skin'));m.box(0,2.62,-.38,.8,.3,.6,c('skinDark'));for(const s of[-1,1])m.box(s*.84,2.95,-.35,.12,.18,.16,c('skin'));
+  m.loft(.1,0,2.35,.58,.42,.75,0,2.0,.34,.55,c('beard'));for(const y of[2.35,1.95])m.box(.12,y,.78,.13,.09,.08,c('metal'),1);m.box(0,3.42,-.4,.79,.09,.72,c('black'));                 // the strap
+  m.hexa([[-.78,3.45,-.1],[.78,3.45,-.1],[.7,3.5,.55],[-.7,3.5,.55],[-.68,4.3,-.35],[.68,4.3,-.35],[.6,4.35,.2],[-.6,4.35,.2]],c('mask'),1);m.box(0,4.0,.42,.42,.14,.12,c('black'));m.box(.4,4.3,-.05,.18,.06,.16,c('maskDark'));UN.pilot=mkModel(m.v);
+  // plates that come off as the hull goes, in order
+  UN.plates=[()=>m.box(-7.2,.80,-3.4,.8,.06,.7,c('rust')),()=>m.box(3.2,1.36,-1.6,.8,.07,.8,c('blue')),()=>m.box(-2.9,.5,.4,.7,.08,.7,c('metal'),1),()=>m.box(0,.98,3.1,.8,.08,.85,c('hull'))].map(f=>{m=new Mesh();f();return mkModel(m.v)});
+  UN.platePos=[[-7.2,.8,-3.4],[3.2,1.4,-1.6],[-2.9,.5,.4],[0,1,3.1]];
+  const U3=f=>up(l=>{m=new Mesh();f(l);return m});
+  UN.up={
+    hull:U3(l=>{for(let i=0;i<l;i++){m.box(-2.2,-.1,.9-i*1.9,.12,.8,.8,c(['metal','cream','blue'][i]),i?0:1);m.box(2.2,.1,.2-i*1.9,.12,.75,.85,c(['olive','metal','hullLight'][i]))}}),         // doors off three more ships
+    hold:U3(l=>{m.loft(-5.2,0,-1.5,1.5,.25+.17*l,1.6,0,-1.4,1.3,.22+.15*l,c('rust'),0,{f:c('metal')});for(let i=0;i<l;i++)tape([-1.6,-1.2-.2*l,-4.2+i*2.2],[1.6,-1.2-.2*l,-4.2+i*2.2],[0,-.1,.5],6,[0,0,0])}),
+    patch:U3(l=>{for(let i=0;i<l;i++)m.tube([-1.15+i*.55,1.5,-2.2],[-1.15+i*.55,2.75,-2.2],.24,.24,7,c(['olive','blue','hull'][i]),0,c('metal'))}),                                              // welding bottles behind the cab
+    seal:U3(l=>{for(let i=0;i<l;i++)m.box(0,.92-i*.03,2.9+i*1.2,1.08,.09,.16,c('olive'))}),
+    bolts:U3(l=>{m.tube([-4.4,-.55,3.8],[-4.4,-.55,4.2+.35*l],.34+.07*l,.34+.07*l,6,c('tape'),0,c('black'));m.tube([4.7,-1.25,2.4],[4.7,-1.25,2.8+.35*l],.5+.08*l,.5+.08*l,8,c('tape'),0,c('black'))}),
+    cool:U3(l=>{for(const x of[-4.4,4.7])for(let i=0;i<l+1;i++)m.box(x,x<0?-.05:-.75,.2-i*.5,.55,.22,.08,c('saw'),1)}),
+    boost:U3(l=>{for(let i=0;i<l;i++){const x=-3.0+i*.05,y=1.75-i*.95;m.tube([x-.5,y,-7.6],[x-.5,y,-4.9],.4,.36,7,c(['hullLight','cream','olive'][i]),0,K.slag,4)}})                          // bottles of something flammable
+  };
+  m=new Mesh();for(let i=0;i<14;i++){const a=i*2.4;m.box(sin(a)*1.05,.35+(i%4)*.32,cos(a*1.3)*1.15,.42,.32,.42,[c('metal'),c('rust'),c('blue'),c('cream'),c('hull')][i%5])}m.tube([.4,.6,-.4],[-.5,1.9,.3],.12,.12,5,c('metal'),1);UN.loot=mkModel(m.v);
 }

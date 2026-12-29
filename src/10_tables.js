@@ -1,5 +1,5 @@
 // ===================== TABLES: every price, damage number and timing =====================
-const VERSION='0.3.5';
+const VERSION='0.4.0';
 const NOTICE='© %%YEAR%% %%OWNER%%. All rights reserved.'; // set the names in owner.txt
 const T={
   stepHz:90, cruise:128, accel:1.7, turn:1.2, turnBoost:0.78, pitch:1.15, maxPitch:1.05,
@@ -28,15 +28,18 @@ const UPS=[ // key, name, unit, values new..level 3, part, planet it comes from
   {k:'cool', n:'GUN COOLING',  u:'S OF FIRE',v:[4.3,4.9,5.6,6.7],     p:'frost',    from:'RIMEGRAVE'},
   {k:'boost',n:'BOOST',        u:'TOP SPEED',      v:[268,285,300,320],     p:'storm',    from:'STORMGUT'}
 ];
-// Unga and the Scrapjaw: every colour they use, in the model, the portrait and the cockpit. Change them here
-const UNGA={hull:'#C8102E',hullDark:'#7E0C22',hullLight:'#F0465A',dash:'#9A0E26',panel:'#8E0E26',tusk:'#EFE3C2',metal:'#5C5860',belly:'#6A1420',wire:'#B8FF3C',
-  skin:'#2F6B2A',skinLight:'#4A8E3C',skinDark:'#1C451A',cap:'#6B4A2C',capLight:'#8A6238',capDark:'#4C3420',coat:'#6B4A2C',teeth:'#F4EAD0',backdrop:'#8E0E26',flame:'#F0465A',name:'#7CC75E'};
+// Unga and his ship: the names and every colour they use, in the model, the portrait and the cockpit. Change them here
+const UNGA={ship:'THE RUST BUCKET',line:'"DIDN\'T NEED THAT BIT."',name:'#7CC75E',
+  hull:'#C03E1C',hullDark:'#722414',hullLight:'#DE5E2A',rust:'#8E3518',metal:'#77726F',        // reddish-orange scrap
+  blue:'#456A78',cream:'#DCCDA0',olive:'#6C7634',black:'#1E1A1C',                               // plates off other people's ships
+  flameOut:'#F2641A',flameMid:'#FFB21E',flameIn:'#FFF0A0',tape:'#FFC71E',saw:'#A4A9AE',
+  skin:'#2F6B2A',skinLight:'#4A8E3C',skinDark:'#1C451A',mask:'#7D8086',maskLight:'#B4B8BC',maskDark:'#45484E',beard:'#3A2418',beardLight:'#5E3C26',apron:'#5A4630',gold:'#FFD040'};
 // what makes each ship itself. hull, turn, boost, hold and fire multiply the shared upgrades above
 const SHIPS={
   unga:{hull:1,turn:1,boost:1,hold:1,fire:1,ram:1,
-    gun:{rate:9,speed:760,life:1.35,dmg:1,blast:0},                               // twin autocannons
-    eng:[[-1.75,.1,-7.9,.98],[1.8,-.05,-7.5,.8]],plume:[[1,.52,.12],[.722,1,.235]],muz:[[-3.4,-.35,5.2],[3.2,-.35,5.2]],bx:2.1,smoke:[0,1.5,-6],
-    say:{wall:'"THAT WAS LOAD-BEARING. GOOD."'}, sold:'SOLD! TO THE ORC WITH NO SENSE.'},
+    gun:{rate:9,speed:760,life:1.35,dmg:1,blast:0},                               // two rivet guns that never matched
+    eng:[[-1.75,.25,-9.1,1.3],[1.95,1.0,-7.7,.62],[1.95,-.7,-7.7,.62]],plume:[[1,.60,.16],[1,.93,.62]],muz:[[-4.4,-.55,4.4],[4.7,-1.25,3.0]],bx:2.1,smoke:[0,1.5,-6],
+    say:{wall:UNGA.line}, sold:'SOLD! TO THE ORC WITH NO SENSE.'},
   panda:{hull:1.3,turn:.85,boost:.9,hold:1.5,fire:1,suck:950,back:3,
     gun:{rate:4.5,speed:430,life:1.7,dmg:2,blast:17,splash:.5},                   // paired firecracker launchers
     eng:[[0,.35,-8.9,1.75]],plume:[[1,.753,.478],[.286,.784,1]],muz:[[-2.1,2.15,3.4],[2.1,2.15,3.4]],bx:2.1,smoke:[0,1.8,-6],

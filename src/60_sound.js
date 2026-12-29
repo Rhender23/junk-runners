@@ -26,6 +26,7 @@ const pow01=x=>{x-=floor(x);return(1-x)*(1-x)};
 function tone(type,f0,f1,dur,vol,delay=0){if(!SND.on||!SND.ctx)return;const c=SND.ctx,t=c.currentTime+delay,o=c.createOscillator(),a=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(max(8,f1),t+dur);a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(a);a.connect(SND.master);o.start(t);o.stop(t+dur+.02)}
 function hiss(type,f0,f1,dur,vol,delay=0,q=1){if(!SND.on||!SND.ctx)return;const c=SND.ctx,t=c.currentTime+delay,s=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain();s.buffer=SND.noise;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(max(20,f1),t+dur);a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(b);b.connect(a);a.connect(SND.master);s.start(t,random());s.stop(t+dur+.02)}
 const SFX={
+  saw(){tone('sawtooth',620,1500,.28,.12);tone('sawtooth',1500,540,.4,.1,.24);hiss('bandpass',5200,2600,.5,.2,.04,3)},
   cracker(){hiss('bandpass',2400,700,.05,.4);tone('square',420,90,.05,.13);hiss('highpass',3200,5200,.16,.07,.03)},
   burst(k=1){for(let i=0;i<4;i++)hiss('bandpass',1800+random()*2600,900,.05,.32*k,i*.035+random()*.02);tone('sine',150,45,.16,.35*k);hiss('highpass',4200,2200,.3,.08*k,.06)},
   kettle(){tone('triangle',900,2300,.45,.09);tone('sine',1350,2320,.6,.05,.1);hiss('highpass',2500,6500,.5,.14)},
