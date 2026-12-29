@@ -131,7 +131,7 @@ function step(dt){
   let tx=clamp(I.x,-1,1),ty=clamp(I.y,-1,1);const idle=abs(tx)<.06&&abs(ty)<.06;I.idle=idle?I.idle+dt:0;
   G.assistT=(G.assistT||0)-dt;if(G.assist&&!idle&&G.assistT<=0)G.assist=0; // the first second out of the clouds always points down
   if(title||(G.assist&&planet)){[tx,ty]=autoSteer(title?34:44);if(G.assist&&s.p[1]<75&&abs(s.pt)<.12)G.assist=0}
-  else if(!planet&&idle&&I.idle>.7){const goal=G.left||SAVE.junk.rust>0?STATION:[0,0,0],d=rel(goal),e=wrapA(atan2(d[0],d[2])-s.h),v=atan2(d[1],hypot(d[0],d[2]))-s.pt;tx=clamp(e*1.6,-1,1)*T.drift*1.6;ty=clamp(v*2,-1,1)*T.drift*1.6}
+  else if(!planet&&idle&&I.idle>.7){const goal=G.left?STATION:[0,0,0],d=rel(goal),e=wrapA(atan2(d[0],d[2])-s.h),v=atan2(d[1],hypot(d[0],d[2]))-s.pt;tx=clamp(e*1.6,-1,1)*T.drift*1.6;ty=clamp(v*2,-1,1)*T.drift*1.6}
   const st=G.st,k=min(1,dt*9);st.x+=(tx-st.x)*k;st.y+=(ty-st.y)*k;
   const bo=(I.boost&&!title)?1:0;if(bo&&!s.boostOn)SFX.boost();s.boostOn=bo;s.boost+=(bo-s.boost)*min(1,dt*4);if(bo&&G.faceT<0)G.face='bellow';
   const tr=lerp(T.turn,T.turnBoost,s.boost);let yaw=st.x*tr,pit=st.y*T.pitch;
@@ -285,29 +285,31 @@ function spaceStep(dt){
   for(const t of G.rocks){if(t.dead)continue;if(t.lit>0)t.lit-=dt;if(hypot(...rel(t.p))<t.r+4.5){kill(t);hurt(T.dmg.rock,'HIT AN ASTEROID')}if(G.mode!=='fly')return}
   if(r<1985){const o=floor(random()*RUSTMAW.trenches.length);dropIn(o,rnd(MAP));return}
   if(r<2100)G.left=0;
-  G.awayT=(G.awayT||0)-dt;G.canDock=D<T.dockRange&&G.awayT<=0;if(G.canDock&&!G.dockSaid){G.dockSaid=1;say('THE PAWNJAW',C.gold,2.4,1)}if(!G.canDock)G.dockSaid=0;
-  if(G.canDock&&G.in.dock)startDock();G.in.dock=0;
-  if(D<150&&G.awayT<=0&&G.mode==='fly')startDock();
+  G.awayT=(G.awayT||0)-dt;G.canDock=D<T.pullRange&&G.awayT<=0;
+  // the Pawnjaw takes hold by itself: always on the way home, and otherwise when the ship heads for it
+  const f=fwdOf(s.h,s.pt),to=(d[0]*f[0]+d[1]*f[1]+d[2]*f[2])/(D||1);
+  if(G.canDock&&(G.left||to>.6||D<400||G.in.dock)){G.in.dock=0;startDock();return}G.in.dock=0;
   // the far side of the sky is not open yet: turn the ship round gently
   if(r>8600){const e=wrapA(atan2(-s.p[0],-s.p[2])-s.h);s.h+=clamp(e,-1,1)*dt*1.6;s.pt+=(atan2(-s.p[1],hypot(s.p[0],s.p[2]))-s.pt)*dt;if(!G.farT||G.time-G.farT>6){G.farT=G.time;say('NO ROUTE OUT THERE YET',C.hot,2.5)}}
 }
 // ---- the Pawnjaw's autopilot
-function startDock(){if(G.mode!=='fly')return;G.mode='dock';G.dk={t:0,a:[...G.s.p],h:G.s.h,pt:G.s.pt,c:0};G.bolts=[];G.target=null;say('AUTOPILOT',C.green,1.5);SFX.click()}
+function startDock(){if(G.mode!=='fly')return;G.mode='dock';G.dk={t:0,a:[...G.s.p],h:G.s.h,pt:G.s.pt,c:0};G.bolts=[];G.target=null;G.canDock=0;G.left=0;G.glance=0;G.msg=[];G.magSays=pick(MAG.pull);face('idle',0);SFX.pull()}
 const bez=(a,b,c,d,t)=>a.map((x,i)=>{const u=1-t;return u*u*u*x+3*u*u*t*b[i]+3*u*t*t*c[i]+t*t*t*d[i]});
 function stepDock(dt){
   const k=G.dk,s=G.s;k.t+=dt;s.boost*=1-dt*2;s.roll=0;s.rollT=0;
   if(G.mode==='dock'){
-    const f=fwdOf(k.h,k.pt),L=hypot(...rel(STATION,k.a)),dur=clamp(L/190,2.6,5),q=smooth(0,1,k.t/dur),b=k.a.map((x,i)=>x+f[i]*L*.35),c=[STATION[0],STATION[1]-4,STATION[2]-L*.45-80],d=[STATION[0],STATION[1]-8,STATION[2]+15];
+    const f=fwdOf(k.h,k.pt),L=hypot(...rel(STATION,k.a)),dur=clamp(L/T.pullSpeed,3.4,8),q=smooth(0,1,k.t/dur),b=k.a.map((x,i)=>x+f[i]*L*.35),c=[STATION[0],STATION[1]-4,STATION[2]-L*.45-80],d=[STATION[0],STATION[1]-8,STATION[2]+15];
     const p=bez(k.a,b,c,d,q),e=bez(k.a,b,c,d,min(1,q+.02)),v=e.map((x,i)=>x-p[i]);if(hypot(...v)>.2){s.bank+=(clamp(wrapA(atan2(v[0],v[2])-s.h)*6,-1,1)-s.bank)*dt*3;s.h=atan2(v[0],v[2]);s.pt=atan2(v[1],hypot(v[0],v[2]))}
-    s.v=hypot(...p.map((x,i)=>x-s.p[i]))/dt;s.p=p;G.jaw=1-smooth(dur-.25,dur+.12,k.t);
+    s.v=hypot(...p.map((x,i)=>x-s.p[i]))/dt;s.p=p;for(const r of G.rocks)if(!r.dead&&hypot(...rel(r.p))<38){r.dead=1;boom(r.p,.6)}G.jaw=smooth(dur-.25,dur+.12,k.t); // 0 open, 1 shut
+    
     if(k.t>dur+.12&&!k.c){k.c=1;SFX.clang();G.shake=1.4;for(let i=0;i<26;i++)puff(3,[p[0]+rnd(-70,70),p[1]+rnd(-6,18),STATION[2]-140],.6,.8,[1,.7,.3],[rnd(-40,40),rnd(-20,60),rnd(-60,10)],70,1)}
     if(k.t>dur+1.1){finishRun();resetShip();G.mode='trade';openTrade()}
   }else{ // spat out at full boost, facing the planet
-    const q=k.t;if(q<.55){G.jaw=smooth(0,.5,q);s.v=0;return}if(!k.c){k.c=1;SFX.boost();SFX.clang();G.shake=1}
-    s.boost=1;s.v=min(stat('boost'),s.v+dt*700);const f=fwdOf(s.h,s.pt);for(let i=0;i<3;i++)s.p[i]+=f[i]*s.v*dt;if(q>1.9){G.mode='fly';G.left=0;G.awayT=9;G.dockSaid=1;G.in.idle=9;say('RUSTMAW AHEAD',C.gold,2.5);say('DIVE INTO IT',C.ivory,2.5)}
+    const q=k.t;if(q<.55){G.jaw=1-smooth(0,.5,q);s.v=0;return}if(!k.c){k.c=1;SFX.boost();SFX.clang();G.shake=1}
+    s.boost=1;s.v=min(stat('boost'),s.v+dt*700);const f=fwdOf(s.h,s.pt);for(let i=0;i<3;i++)s.p[i]+=f[i]*s.v*dt;if(q>1.9){G.mode='fly';G.left=0;G.awayT=9;G.in.idle=9;say('RUSTMAW AHEAD',C.gold,2.5);say('DIVE INTO IT',C.ivory,2.5)}
   }
 }
-function undock(){const s=G.s;resetShip();G.scene='space';makeSpace();G.mode='undock';G.dk={t:0,c:0};s.p=[STATION[0],STATION[1]-8,STATION[2]+15];const d=rel([0,0,0]);s.h=atan2(d[0],d[2]);s.pt=atan2(d[1]+30,hypot(d[0],d[2]));s.bank=0;s.v=0;G.run=null;G.jaw=0;G.snap=1;G.cloud=0;saveNow()}
+function undock(){const s=G.s;resetShip();G.scene='space';makeSpace();G.mode='undock';G.dk={t:0,c:0};s.p=[STATION[0],STATION[1]-8,STATION[2]+15];const d=rel([0,0,0]);s.h=atan2(d[0],d[2]);s.pt=atan2(d[1]+30,hypot(d[0],d[2]));s.bank=0;s.v=0;G.run=null;G.jaw=1;G.snap=1;G.cloud=0;saveNow()}
 function stepCrash(dt){
   const s=G.s;G.crashT+=dt;const t=G.crashT;if(t<2.4){s.v*=1-dt*.6;s.pt=max(-.7,s.pt-dt*.5);s.roll+=dt*7;const f=fwdOf(s.h,s.pt);for(let i=0;i<3;i++)s.p[i]+=f[i]*s.v*dt*.6;if(G.scene==='planet')s.p[1]=max(s.p[1],groundH(s.p[0],s.p[2])+4);if(random()<dt*26)puff(0,s.p,rnd(4,8),.8,[1,1,1],[rnd(-15,15),rnd(5,25),rnd(-15,15)],0,0,6)}
   else if(!G.blew){G.blew=1;boom(s.p,2.4);G.flash=[1,.8,.5,1]}

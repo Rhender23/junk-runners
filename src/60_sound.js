@@ -34,5 +34,5 @@ const SFX={
   clang(){tone('triangle',110,38,1.8,.7);tone('square',233,60,.9,.16);hiss('lowpass',1500,60,.8,.7);tone('triangle',587,290,1.4,.14)},
   click(){tone('square',420,300,.04,.07)}, no(){tone('square',150,110,.16,.12)},
   groan(d){tone('sawtooth',58+random()*30,38,1.8+random(),.05+.02*d);tone('triangle',210+random()*120,120,1.5,.03+.012*d,.2)},
-  geyser(){hiss('lowpass',300,1800,.7,.5)}, claw(){tone('sawtooth',70,210,.6,.24);tone('square',930,400,.4,.06)}
+  pull(){tone('sine',90,240,1.6,.3);tone('triangle',180,480,1.6,.12);tone('sine',240,120,2.4,.14,1.5)}, geyser(){hiss('lowpass',300,1800,.7,.5)}, claw(){tone('sawtooth',70,210,.6,.24);tone('square',930,400,.4,.06)}
 };

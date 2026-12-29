@@ -5,14 +5,14 @@ const $=id=>document.getElementById(id);
 function uiMode(){return U.screen!=='play'||G.mode==='title'||G.mode==='trade'}
 function uiHit(x,y){const p=6;let best=null,bd=1e9;for(const b of U.btns){if(x>=b.x-p&&x<=b.x+b.w+p&&y>=b.y-p&&y<=b.y+b.h+p){const d=max(b.x-x,x-b.x-b.w,0)+max(b.y-y,y-b.y-b.h,0);if(d<bd){bd=d;best=b}}}return best}
 function press(b){if(b){if(b.off)SFX.no();else b.fn()}}
-function beginPlay(){if(G.mode!=='title'||U.fading||!G.W)return;U.fading=1;U.fade=0;soundInit()}
+function beginPlay(){if(G.mode!=='title'||U.fading||!G.W)return;if(!PILOTS[U.pilot||0].built){SFX.no();return}U.fading=1;U.fade=0;soundInit()}
 function setupInput(){
   const h=$('hud'),pos=e=>[e.clientX,e.clientY];
   h.addEventListener('contextmenu',e=>e.preventDefault());
   for(const t of['touchstart','touchmove','touchend','gesturestart','dblclick'])document.addEventListener(t,e=>{if(e.cancelable&&!$('err').contains(e.target))e.preventDefault()},{passive:false});
   h.addEventListener('pointerdown',e=>{
     e.preventDefault();U.keys=0;const[x,y]=pos(e),lx=x/U.css,ly=y/U.css;U.touch=e.pointerType!=='mouse';try{h.setPointerCapture(e.pointerId)}catch(_){}
-    if(uiMode()){IN.ptr[e.pointerId]={ui:1,b:uiHit(lx,ly),title:G.mode==='title'&&U.screen==='play'};return}
+    if(uiMode()){IN.ptr[e.pointerId]={ui:1,b:uiHit(lx,ly),x,title:G.mode==='title'&&U.screen==='play'};return}
     if(!U.touch){const b=uiHit(lx,ly);if(b&&e.button===0){press(b);return}IN.ptr.m=1;if(e.button===2)IN.mfire=1;else if(e.button===0){IN.mboost=1;IN.mdown=performance.now()}return}
     const near=(p,k=1.25)=>hypot(lx-p.x,ly-p.y)<p.r*k;padLayout();
     if(G.canDock&&G.scene==='space'&&near(PAD.dock,1.5)){G.in.dock=1;return}
@@ -27,7 +27,8 @@ function setupInput(){
   });
   const up=e=>{
     const p=IN.ptr[e.pointerId];delete IN.ptr[e.pointerId];
-    if(p&&p.ui&&e.type==='pointerup'){const[x,y]=pos(e),b=uiHit(x/U.css,y/U.css);if(b&&p.b&&b.id===p.b.id)press(b);else if(p.title&&!p.b&&G.mode==='title')beginPlay();return}
+    if(p&&p.ui&&e.type==='pointerup'){const[x,y]=pos(e),b=uiHit(x/U.css,y/U.css);if(p.title&&abs(x-p.x)>45)pickPilot((U.pilot||0)+(x<p.x?1:-1)); // flick through the pilots
+      else if(b&&p.b&&b.id===p.b.id)press(b);return}
     if(e.pointerType==='mouse'){if(e.button===2)IN.mfire=0;if(e.button===0&&IN.mboost){IN.mboost=0;if(performance.now()-IN.mdown<190)G.in.roll=1}return}
     if(p&&p.steer)IN.steer=null;
   };
@@ -38,7 +39,7 @@ function setupInput(){
     if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.code;if(/^(Arrow|Space|Tab)/.test(k))e.preventDefault();if(e.repeat&&!uiMode())return;
     if(k==='KeyM'){soundToggle();return}
     if(uiMode()){
-      if(G.mode==='title'&&U.screen==='play'){if(!/^Tab|^Shift/.test(k))beginPlay();return}
+      if(G.mode==='title'&&U.screen==='play'){if(/^(ArrowLeft|KeyA)$/.test(k))pickPilot((U.pilot||0)-1);else if(/^(ArrowRight|KeyD)$/.test(k))pickPilot((U.pilot||0)+1);else if(/^(Enter|Space|KeyE|KeyF)$/.test(k))beginPlay();return}
       U.keys=1;const n=U.btns.length;if(!n)return;const cur=U.btns[min(U.focus,n-1)];
       if(k==='Enter'||k==='Space'||k==='KeyE'){press(cur);return}
       if(k==='Escape'&&U.screen==='fix'){U.screen='play';return}
@@ -67,7 +68,7 @@ function shipBasis(){const s=G.s,f=fwdOf(s.h,s.pt),r0=[cos(s.h),0,-sin(s.h)],u0=
 function camera(dt){
   const s=G.s,k=G.snap?1:1-Math.exp(-dt*5.5);G.snap=0;CAM.h=wrapA(CAM.h+wrapA(s.h-CAM.h)*k);CAM.p+=(s.pt-CAM.p)*k;
   const tw=[0,0,0];tw[G.mode==='title'||G.mode==='crash'||G.mode==='dock'||G.mode==='undock'||G.glance>0?1:G.view]=1;for(let i=0;i<3;i++)G.vw[i]+=(tw[i]-G.vw[i])*min(1,dt*5);const S=G.vw[0]+G.vw[1]+G.vw[2],w=G.vw.map(v=>v/S);
-  let ch=CAM.h,cp=CAM.p*.8-.07,D=23-3*s.boost;if(G.mode==='title'){ch+=.32*sin(G.time*.13);D=24}
+  let ch=CAM.h,cp=CAM.p*.8-.07,D=23-3*s.boost;if(G.mode==='title'){ch+=.32*sin(G.time*.13);D=24;cp-=X.w>X.h?.27:.02}
   if(G.glance>0){const q=smooth(0,.6,min(G.glance,2.4-G.glance));ch+=PI*q;cp=lerp(cp,-.03,q)}
   if(G.mode==='dock'||G.mode==='undock'){D=34;cp-=.12}if(X.w<X.h)D*=1.3;
   const f=fwdOf(ch,cp),chasePos=[-f[0]*D,-f[1]*D+5.6,-f[2]*D],bas=shipBasis(),roll=s.bank*.30,r0=[cos(ch),0,-sin(ch)],u0=cross(f,r0),cu=u0.map((x,i)=>x*cos(roll)+r0[i]*sin(roll));
@@ -99,6 +100,8 @@ function drawThings(t,cam,time){
     const d=at(STATION);if(see(d,300)){const j=1-(G.jaw||0),b=yawB(0),o={ship:-1};const open=(m,a)=>{const q=yawB(0,a),pv=[d[0],d[1],d[2]+100];const P=pv.map((x,i)=>x-q.f[i]*100);drawModel(m,M4(q,P),o)};
       G.jawA=j;open(MODELS.jawU,-(.03+.36*(G.jaw===undefined?1:1-G.jaw))*1);open(MODELS.jawL,.03+.10*(G.jaw===undefined?1:1-G.jaw));drawModel(MODELS.hinge,M4(b,d),o);
       const q=yawB(0),lift=[d[0],d[1]+34,d[2]-20];drawModel(MODELS.signBack,M4(q,lift),o);MODELS.sign.forEach((m,i)=>{const off=i===1?sin(time*13)*sin(time*3.1)>.35:i===3&&time%7<.4;drawModel(m,M4(q,lift),{ship:-1,tint:off?[.16,.12,.16,1]:NOTINT})})}
+    // the pull: green bands running from the jaw to the ship
+    if(G.mode==='dock'&&G.jaw<.5){const a=at(s.p),q=[d[0],d[1]-8,d[2]-60],L=hypot(...q.map((x,i)=>x-a[i]));if(L>90)for(let i=0;i<30;i++){const k=floor(i/5),u=1-((k/6+time*.6)%1),q2=u*u*min(L-60,520)+14,v=q.map((x,j)=>(x-a[j])/L),z=(i%5)/5*TAU+k+time*.8,w=8+u*20,lx=cos(z)*w,ly=sin(z)*w;part([a[0]+v[0]*q2+lx,a[1]+v[1]*q2+ly,a[2]+v[2]*q2],.35+u*1.5,v.map(x=>x*(5+u*26)),3,0,[.72,1,.24],0)}}
     for(let i=0;i<4;i++){const p=[STATION[0]+(i-1.5)*150+40*sin(time*.05+i),STATION[1]-60+i*46,STATION[2]+420+i*170];const e=at(p);if(see(e,80))drawModel(MODELS.freighter,M4(yawB(.5-i*.33,0,.05*sin(time*.3+i)),e,1.1),{ship:-1})}
   }else{ // far traffic
     for(let i=0;i<3;i++){const a=time*.006*(i+1)+i*2.1,e=[sin(a)*1500,330+i*70-cam.p[1]*.4,cos(a)*1500];if(see(e,100))drawModel(MODELS.freighter,M4(yawB(a+PI/2),e,1.5),{ship:-1})}}
