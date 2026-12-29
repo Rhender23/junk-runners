@@ -24,11 +24,11 @@ const PORT={};
 function plot(key,w,h,fn){if(PORT[key])return PORT[key];const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   const P={r:(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},e:(cx,cy,rx,ry,col)=>{x.fillStyle=col;for(let j=-Math.ceil(ry);j<=ry;j++){const q=1-(j*j)/(ry*ry);if(q<0)continue;const k=round(rx*sqrt(q));x.fillRect(round(cx-k),round(cy+j),k*2+1,1)}},
     l:(a,b,c,d,col,t=1)=>{x.fillStyle=col;const n=max(abs(c-a),abs(d-b),1);for(let i=0;i<=n;i++)x.fillRect(round(a+(c-a)*i/n),round(b+(d-b)*i/n),t,t)}};fn(P,x);return PORT[key]=c}
-function krugFace(f,blink,sweat){return plot('k'+f+blink+sweat,44,44,P=>{
-  const g=KRUG.skin,gl=KRUG.skinLight,gd=KRUG.skinDark,iv=KRUG.tusk,k='#1B1618';P.r(0,0,44,44,'#1B2036');P.e(33,12,13,13,'#2A2A3E');P.e(35,10,9,9,KRUG.backdrop);P.l(28,4,38,17,KRUG.flame);
-  P.e(22,46,19,10,KRUG.coat);P.e(22,45,14,8,KRUG.capDark);P.r(10,38,24,2,KRUG.panel);for(let i=0;i<6;i++)P.r(10+i*4,38,2,2,k);
+function ungaFace(f,blink,sweat){return plot('k'+f+blink+sweat,44,44,P=>{
+  const g=UNGA.skin,gl=UNGA.skinLight,gd=UNGA.skinDark,iv=UNGA.tusk,k='#1B1618';P.r(0,0,44,44,'#1B2036');P.e(33,12,13,13,'#2A2A3E');P.e(35,10,9,9,UNGA.backdrop);P.l(28,4,38,17,UNGA.flame);
+  P.e(22,46,19,10,UNGA.coat);P.e(22,45,14,8,UNGA.capDark);P.r(10,38,24,2,UNGA.panel);for(let i=0;i<6;i++)P.r(10+i*4,38,2,2,k);
   P.e(5,22,5,4,gd);P.e(39,22,5,4,gd);P.l(0,18,6,22,g,3);P.l(41,18,36,22,g,3);P.r(2,20,2,3,C.gold);
-  P.e(22,24,15,14,gd);P.e(22,23,14,13,g);P.e(18,19,8,6,gl);P.e(22,31,12,7,g);P.e(22,13,14,7,KRUG.cap);P.r(8,12,29,3,KRUG.capDark);P.l(12,8,31,8,KRUG.capLight);
+  P.e(22,24,15,14,gd);P.e(22,23,14,13,g);P.e(18,19,8,6,gl);P.e(22,31,12,7,g);P.e(22,13,14,7,UNGA.cap);P.r(8,12,29,3,UNGA.capDark);P.l(12,8,31,8,UNGA.capLight);
   const shut=f=='wince'||blink,big=f=='bellow'||f=='betrayed';
   P.r(7,17,30,3,k);for(const x of[15,28]){P.e(x,20,6,big?6:5,C.brass||'#E0B050');P.e(x,20,4,big?4:3,shut?gd:'#FFF6D8');if(shut)P.r(x-4,20,9,1,k);else{P.r(x-1+(f=='betrayed'?0:1),f=='betrayed'?18:19,3,3,'#A8281E');P.r(x,f=='betrayed'?19:20,1,1,k)}}
   P.l(27,16,31,23,'#CFE4EE');P.l(30,18,28,21,'#CFE4EE');
@@ -78,11 +78,11 @@ function pandaFace(f,blink,chew=0){return plot('b'+f+blink+chew,44,44,P=>{ // id
   if(!full&&!fury&&f!=='wince'&&f!=='nap'){const y=chew?1:0;P.e(31,35+y,4,3,'#F2E2BE');P.r(29,33+y,5,1,'#CDBFA6');P.r(33,36+y,2,1,'#CDBFA6')}   // a dumpling, held close
 })}
 const PILOTS=[
-  {id:'krug',perk:'ROLLS RAM WHAT THEY TOUCH',n:'KRUG HALFTUSK',s:'KRUG',job:'ORC BRAWLER',sub:'ORC PILOT // RUSTMAW',ship:'THE SCRAPJAW',built:1,col:KRUG.name,f:b=>krugFace('grin',b,0)},
+  {id:'unga',perk:'ROLLS RAM WHAT THEY TOUCH',n:'UNGA',s:'UNGA',job:'ORC BRAWLER',sub:'ORC PILOT // RUSTMAW',ship:'THE SCRAPJAW',built:1,col:UNGA.name,f:b=>ungaFace('grin',b,0)},
   {id:'elf',perk:'FAST, SHARP, FRAGILE',n:'LADY AURELIND VEY',s:'AURELIND',job:'ELF DUELLIST',sub:'ELF PILOT // THE CASTLE COAST',ship:'THE INSUFFERABLE',built:0,col:'#A9C4FF',f:elfFace},
   {id:'panda',perk:'TOUGH, SLOW, HUGE HOLD',n:'BO DOZER',s:'BO DOZER',job:'PANDA HAULER',sub:'PANDA PILOT // THE TEMPLE FOREST',ship:'THE SECOND BREAKFAST',built:1,col:'#FFC07A',f:b=>pandaFace('idle',b,floor(G.time*3)&1)}];
 const flying=()=>PILOTS.find(p=>p.id===SAVE.ship);
-const liveFace=()=>SAVE.ship==='panda'?pandaFace(G.face,G.time%5<.4?1:0,floor(G.time*(G.face==='nap'?1:3))&1):krugFace(G.face,G.time%3.7<.13?1:0,(G.run&&(G.run.level>=3||G.s.hull<stat('hull')*.4))?1:0);
+const liveFace=()=>SAVE.ship==='panda'?pandaFace(G.face,G.time%5<.4?1:0,floor(G.time*(G.face==='nap'?1:3))&1):ungaFace(G.face,G.time%3.7<.13?1:0,(G.run&&(G.run.level>=3||G.s.hull<stat('hull')*.4))?1:0);
 function pickPilot(i){U.pilot=(i+PILOTS.length)%PILOTS.length;const p=PILOTS[U.pilot];if(p.built)setShip(p.id);SFX.click()}
 function magFace(f,tick){return plot('m'+f+tick,60,52,P=>{
   const g='#8FA04A',gd='#66733A',gl='#B4C468',k='#17121A';P.r(0,0,60,52,'#17121A');for(let i=0;i<7;i++){P.r(i*9,3+(i*5)%9,7,1,'#5A4A4E');P.r(i*9+1,4+(i*5)%9,4,6,['#9A4628','#5A4A4E','#E0B050','#5E2A4E'][i%4])}
@@ -260,14 +260,14 @@ function cockpitArt(){const w=U.w,h=U.h,key='cock'+SAVE.ship+w+'x'+h;return plot
   P.l(round(w*.72),6,round(w*.66),24,'#CFE4EE55');P.l(round(w*.66),24,round(w*.70),33,'#CFE4EE55');P.l(round(w*.66),24,round(w*.61),29,'#CFE4EE55');for(let i=0;i<4;i++)P.l(round(w*.2)+i*5,8,round(w*.2)-26+i*5,48,'#CFE4EE18',2);
   // dash: two bent plates that never matched
   for(let y=top;y<h;y++){const k=y-top,e=round(max(0,14-k)*w*.012);P.r(e,y,w-e*2,1,k<2?C.soot:k<4?stl:st)}
-  for(let i=0;i<w;i+=2){const dy=round(6*Math.sin(i/w*PI));if(dy)P.r(i,top-dy,2,dy+1,i>w*.55?KRUG.hullDark:st);P.r(i,top-dy-1,2,1,C.soot)}
-  P.r(round(w*.55),top+2,round(w*.45),7,KRUG.hull);P.r(0,top+2,round(w*.55),7,stl);
+  for(let i=0;i<w;i+=2){const dy=round(6*Math.sin(i/w*PI));if(dy)P.r(i,top-dy,2,dy+1,i>w*.55?UNGA.hullDark:st);P.r(i,top-dy-1,2,1,C.soot)}
+  P.r(round(w*.55),top+2,round(w*.45),7,UNGA.hull);P.r(0,top+2,round(w*.55),7,stl);
   for(let i=6;i<w;i+=17){P.r(i,top+4,3,3,C.soot);P.r(i,top+4,2,2,'#B8B0A8')}
   // below the dials on a tall screen: patched plates, a snack tin, tally scratches and a photo of a tank exploding
   if(h-top>150){const y=top+104,H=h-y-10;P.r(8,y,w-16,H,C.soot);P.r(9,y+1,w-18,H-2,std);P.r(9,y+1,w-18,1,stl);for(let i=0;i<4;i++)P.r(11+(i&1)*(w-25),y+3+(i>>1)*(H-9),2,2,'#B8B0A8');
-    P.r(round(w*.12),y+7,round(w*.26),min(H-14,30),KRUG.hullDark);P.r(round(w*.12),y+7,round(w*.26),1,KRUG.hullLight);for(let i=0;i<9;i++){const X=round(w*.14)+i*4+(i>4?4:0);if(i%5==4)P.l(X-17,y+22,X-1,y+13,C.ivory);else P.l(X,y+12,X+1,y+23,C.ivory)}
+    P.r(round(w*.12),y+7,round(w*.26),min(H-14,30),UNGA.hullDark);P.r(round(w*.12),y+7,round(w*.26),1,UNGA.hullLight);for(let i=0;i<9;i++){const X=round(w*.14)+i*4+(i>4?4:0);if(i%5==4)P.l(X-17,y+22,X-1,y+13,C.ivory);else P.l(X,y+12,X+1,y+23,C.ivory)}
     if(H>30)for(let i=0;i<5;i++)P.r(round(w*.44),y+8+i*5,round(w*.16),2,C.soot)}
-  for(let i=0;i<w;i+=16)for(let j=0;j<4;j++){P.r(i+j,h-1-j,8,1,KRUG.panel)}
+  for(let i=0;i<w;i+=16)for(let j=0;j<4;j++){P.r(i+j,h-1-j,8,1,UNGA.panel)}
   P.r(0,h-5,w,1,C.soot);
   for(let i=0;i<5;i++)P.l(round(w*.03)+i*3,top+14,round(w*.03)+8-i*2,h-8,[C.hot,C.yellow,'#3B4FA0',C.green,'#A8281E'][i]);
   P.r(w-15,top+14,9,14,C.soot);P.r(w-13,top+16,5,3,C.hot);P.r(w-13,top+21,5,3,C.green);

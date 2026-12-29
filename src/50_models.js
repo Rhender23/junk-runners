@@ -20,10 +20,10 @@ class Mesh{
   // checkerboard on a flat four-sided panel
   check(a,b,c,d,n,m,ctr,A=K.ivory,B=K.black){const L=(p,q,t)=>p.map((x,i)=>x+(q[i]-x)*t);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=(u,v)=>L(L(a,b,u),L(d,c,u),v);this.quad(q(i/n,j/m),q((i+1)/n,j/m),q((i+1)/n,(j+1)/m),q(i/n,(j+1)/m),(i+j)&1?A:B,0,ctr)}return this}
 }
-Object.assign(K,{kHull:hex(KRUG.hull),kDark:hex(KRUG.hullDark),kPanel:hex(KRUG.panel),kTusk:hex(KRUG.tusk),kMetal:hex(KRUG.metal),kBelly:hex(KRUG.belly),kSkin:hex(KRUG.skin),kCap:hex(KRUG.cap)});
+Object.assign(K,{kHull:hex(UNGA.hull),kDark:hex(UNGA.hullDark),kPanel:hex(UNGA.panel),kTusk:hex(UNGA.tusk),kMetal:hex(UNGA.metal),kBelly:hex(UNGA.belly),kSkin:hex(UNGA.skin),kCap:hex(UNGA.cap)});
 const MODELS={};
 function buildModels(){
-  let m;const KR=MODELS.krug={},BO=MODELS.panda={};
+  let m;const KR=MODELS.unga={},BO=MODELS.panda={};
   // ---- the Scrapjaw: two ships' worth of parts, no two sides alike
   m=new Mesh();
   m.loft(-6,0,.1,1.7,1.25,1,0,.1,1.9,1.35,K.kHull,0,{d:K.kMetal});m.loft(1,0,.1,1.9,1.35,5.6,0,.05,1.45,1.0,K.kHull,0,{d:K.kMetal,u:K.kPanel});
@@ -53,7 +53,7 @@ function buildModels(){
   for(const x of[-3.4,3.2]){m.box(x,-.35,-.6,.42,.42,1.5,K.kMetal,1);m.tube([x,-.35,.8],[x,-.35,4.0],.2,.17,6,K.dark,1,K.black);m.tube([x,-.35,3.5],[x,-.35,4.2],.3,.3,6,K.kPanel)}
   m.tube([.9,1.4,-5.5],[1.8,1.0,-4.6],.09,.09,4,K.kPanel);m.tube([-.9,1.6,-5],[-1.7,1.2,-4.2],.09,.09,4,K.kPanel);
   KR.ship=mkModel(m.v);
-  // Krug in the seat, seen mostly from behind
+  // Unga in the seat, seen mostly from behind
   m=new Mesh();m.loft(-1.3,0,1.75,.72,.5,.3,0,1.6,.62,.45,K.kCap);m.blob(0,2.75,-.45,.72,.66,.70,8,6,K.kSkin);m.blob(0,2.95,-.55,.76,.56,.74,8,5,K.kCap);m.box(0,2.72,.12,.62,.2,.2,K.glow,1);m.box(0,2.72,-.5,.78,.08,.75,K.black);
   for(const s of[-1,1]){m.tube([s*.65,2.75,-.5],[s*1.45,3.05,-.75],.22,.02,5,K.kSkin);m.tube([s*.25,2.35,.2],[s*.34,s<0?2.85:2.6,.4],.1,.01,4,K.kTusk)}KR.pilot=mkModel(m.v);
   // plates that tear off as the hull goes, in order

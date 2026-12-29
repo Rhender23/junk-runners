@@ -1,9 +1,9 @@
 // ===================== GAME: fixed 90 steps a second, no drawing in here =====================
 const RAW=(()=>{try{return JSON.parse(store.get('save'))||{}}catch(e){return{}}})();
-const SAVE=Object.assign({rv:0,junk:{rust:0},parts:{},ups:{},ship:'krug',best:{junk:0,time:0,level:0,parts:0},price:{rust:1},runs:0,method:-1},RAW);
+const SAVE=Object.assign({rv:0,junk:{rust:0},parts:{},ups:{},ship:'unga',best:{junk:0,time:0,level:0,parts:0},price:{rust:1},runs:0,method:-1},RAW);
 for(const u of UPS){SAVE.ups[u.k]=clamp(SAVE.ups[u.k]|0,0,3);SAVE.parts[u.p]=SAVE.parts[u.p]||[0,0,0]}
 const saveNow=()=>store.set('save',JSON.stringify(SAVE));
-if(!SHIPS[SAVE.ship])SAVE.ship='krug';
+if(!SHIPS[SAVE.ship])SAVE.ship='unga';
 const ship=()=>SHIPS[SAVE.ship];
 const statAt=(k,l)=>{const v=UPS.find(u=>u.k===k).v[l],m=ship()[k==='cool'?'fire':k]||1;return m===1?v:k==='cool'?v*m:round(v*m)};
 const stat=k=>statAt(k,SAVE.ups[k]);

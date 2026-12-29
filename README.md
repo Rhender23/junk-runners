@@ -7,7 +7,7 @@ A fast 3D arcade flight game about blowing things up for junk. Dive in, blow thi
 ## What is in it so far
 
 - Rustmaw, the scrapyard planet
-- Krug Halftusk in the Scrapjaw: twin autocannons, and barrel rolls that ram
+- Unga in the Scrapjaw: twin autocannons, and barrel rolls that ram
 - Bo Dozer in the Second Breakfast: a tougher hull, a much bigger hold, firecracker shells that burst, and barrel rolls that suck in junk
 - The five-level danger clock, slag geysers and the Repo Crane
 - The Pawnjaw, Old Mag's shop: sell, buy and upgrade
