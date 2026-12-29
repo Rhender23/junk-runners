@@ -1,5 +1,6 @@
 // ===================== TABLES: every price, damage number and timing =====================
-const VERSION='0.2.0';
+const VERSION='0.2.1';
+const NOTICE='© %%YEAR%% %%OWNER%%. All rights reserved.'; // set the names in owner.txt
 const T={
   stepHz:90, cruise:128, accel:1.7, turn:1.2, turnBoost:0.78, pitch:1.15, maxPitch:1.05,
   rollTime:0.62, rollCool:0.25, shipRadius:4.5,

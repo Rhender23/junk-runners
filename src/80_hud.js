@@ -2,7 +2,8 @@
 const U={c:null,x:null,w:320,h:200,k:3,touch:false,btns:[],focus:0,tab:0,page:0,patter:'',screen:'load',load:0};
 const FONT=(()=>{const s='0000000000 00005F0000 0007000700 147F147F14 242A7F2A12 2313086462 3649552250 0005030000 001C224100 0041221C00 14083E0814 08083E0808 0050300000 0808080808 0060600000 2010080402 3E5149453E 00427F4000 4261514946 2141454B31 1814127F10 2745454539 3C4A494930 0171090503 3649494936 064949291E 0036360000 0056360000 0814224100 1414141414 0041221408 0201510906 324979413E 7E1111117E 7F49494936 3E41414122 7F4141221C 7F49494941 7F09090901 3E4149497A 7F0808087F 00417F4100 2040413F01 7F08142241 7F40404040 7F020C027F 7F0408107F 3E4141413E 7F09090906 3E4151215E 7F09192946 4649494931 01017F0101 3F4040403F 1F2040201F 3F4038403F 6314081463 0708700807 6151494543'.split(' ');
   return s.map((g,i)=>{const c=[0,1,2,3,4].map(k=>parseInt(g.slice(k*2,k*2+2),16));if(i==0)return[0,0,0];while(c.length&&!c[0])c.shift();while(c.length&&!c[c.length-1])c.pop();return c})})();
-const glyph=ch=>FONT[ch.charCodeAt(0)-32]||FONT[31];
+const COPYR=[0x3E,0x41,0x5D,0x55,0x55,0x41,0x3E];
+const glyph=ch=>ch==='©'?COPYR:FONT[ch.charCodeAt(0)-32]||FONT[31];
 const textW=(t,s=1)=>{let w=0;for(const c of t)w+=glyph(c).length+1;return(w-1)*s};
 const atlas={};
 function text(t,x,y,col=C.ivory,al=0,s=1,shadow=C.soot){ // al: 0 left, .5 centre, 1 right
@@ -93,10 +94,10 @@ function drawTitle(){
   const l=logo(),fade=U.fade||0;U.x.globalAlpha=1-fade;const wide=U.w>U.h;U.x.drawImage(l,round((U.w-l.width)/2),round(wide?U.h*.05:U.h*.10));
   text('V'+VERSION,U.w-5,5,C.ivory,1);
   if(SAVE.best.junk>0)text('BEST RUN '+fmt(SAVE.best.junk)+' JUNK, '+clockT(SAVE.best.time),5,5,C.gold);
-  const bw=min(178,U.w-20),by=wide?U.h-52:U.h-104,bx=round((U.w-bw)/2);plate(bx,by,bw,48);U.x.drawImage(krugFace(floor(G.time/3)%3==1?'grin':'idle',G.time%4<.15?1:0,0),bx+3,by+2);
+  const bw=min(178,U.w-20),by=wide?U.h-64:U.h-114,bx=round((U.w-bw)/2);plate(bx,by,bw,48);U.x.drawImage(krugFace(floor(G.time/3)%3==1?'grin':'idle',G.time%4<.15?1:0,0),bx+3,by+2);
   text('KRUG HALFTUSK',bx+52,by+8,C.green);text('ORC PILOT // RUSTMAW',bx+52,by+20,C.ivory);text('THE SCRAPJAW',bx+52,by+32,C.yellow);
   const pt=U.touch||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?'TAP TO FLY':'CLICK OR PRESS ANY KEY TO FLY';if(G.time%1.2<.85){const v=textW(pt);R(U.w/2-v/2-5,by-17,v+10,13,'#140E12AA');text(pt,U.w/2,by-14,C.gold,.5)}
-  const yb=wide?U.h-22:U.h-46;btn('fix',5,yb,78,17,'FIX PICTURE',()=>openFix());btn('snd',U.w-73,yb,68,17,SND.on?'SOUND ON':'SOUND OFF',()=>soundToggle());
+  const yb=wide?U.h-22:U.h-56,nl=wrap(NOTICE,wide?U.w-170:U.w-12);nl.forEach((l,i)=>text(l,U.w/2,U.h-(wide?4:6)-(nl.length-i)*10+(wide?1:0),C.ivory,.5));btn('fix',5,yb,78,17,'FIX PICTURE',()=>openFix());btn('snd',U.w-73,yb,68,17,SND.on?'SOUND ON':'SOUND OFF',()=>soundToggle());
   U.x.globalAlpha=1;
 }
 let fixImgs=null;

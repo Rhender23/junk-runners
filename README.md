@@ -32,3 +32,7 @@ To leave a planet, climb through the clouds. If the picture looks wrong, use FIX
 The game is written in the parts under `src/`. Run `./build.sh` to join them into `JunkRunners.html`. Every price, damage number and timing is in `src/10_tables.js`. Raise `VERSION` there with every build.
 
 `reference.txt` is a fingerprint of a small test view that the game compares itself with at startup. If you change the ground, the sky or the map, replace it with the result of `digest(testPixels(G.W,0))` from the browser console.
+
+## Licence
+
+All rights reserved. See `LICENSE`. The owner's name and website come from `owner.txt`; change them there and run `./build.sh`.

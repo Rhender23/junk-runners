@@ -1,0 +1,3 @@
+YEAR=2026
+OWNER=Elavamavale
+SITE=elavamavale.com
