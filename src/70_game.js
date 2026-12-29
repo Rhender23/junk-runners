@@ -283,7 +283,7 @@ function pickups(dt){
 function deco(dt){ // smoke, embers, torn plates
   const s=G.s,h=s.hull/stat('hull'),f=fwdOf(s.h,s.pt);
   if(SAVE.ship==='panda'){G.ringT=(G.ringT||0)-dt;if(G.ringT<0){G.ringT=s.boost>.5?.2:.42;puff(2,[s.p[0]-f[0]*13,s.p[1]-f[1]*13+.3,s.p[2]-f[2]*13],.6,.75,s.boost>.5?[.45,.8,1]:[1,.80,.58],[f[0]*s.v*.45,3,f[2]*s.v*.45],0,0,4.6)}} // smoke rings
-  const want=h>.75?4:h>.55?3:h>.36?2:h>.18?1:0;if(want<G.plates){G.plates--;const o=MODELS[SAVE.ship]?MODELS[SAVE.ship].platePos[G.plates]:[0,1,0];SFX.clank();SFX.hit();for(let i=0;i<4;i++)puff(4,[s.p[0]+o[0]*cos(s.h),s.p[1]+o[1],s.p[2]-o[0]*sin(s.h)],1.6,1.3,pick(SAVE.ship==='panda'?[K.steel,K.copper,K.bamboo]:[K.steel,K.red,K.yel]),[f[0]*s.v*.5+rnd(-20,20),rnd(10,40),f[2]*s.v*.5+rnd(-20,20)],60)}else if(want>G.plates&&h>.9)G.plates=4;
+  const want=h>.75?4:h>.55?3:h>.36?2:h>.18?1:0;if(want<G.plates){G.plates--;const o=MODELS[SAVE.ship]?MODELS[SAVE.ship].platePos[G.plates]:[0,1,0];SFX.clank();SFX.hit();for(let i=0;i<4;i++)puff(4,[s.p[0]+o[0]*cos(s.h),s.p[1]+o[1],s.p[2]-o[0]*sin(s.h)],1.6,1.3,pick(SAVE.ship==='panda'?[K.steel,K.copper,K.bamboo]:[K.kMetal,K.kHull,K.kPanel]),[f[0]*s.v*.5+rnd(-20,20),rnd(10,40),f[2]*s.v*.5+rnd(-20,20)],60)}else if(want>G.plates&&h>.9)G.plates=4;
   if(h<.55&&random()<dt*(1-h)*42)puff(1,[s.p[0]-f[0]*6,s.p[1]+1.5,s.p[2]-f[2]*6],.9,.9,h<.3?[.12,.09,.12]:[.34,.30,.34],[f[0]*s.v*.55,14,f[2]*s.v*.55],0,0,3);
   if(h<.3&&random()<dt*22)puff(6,[s.p[0]-f[0]*4,s.p[1]+1,s.p[2]-f[2]*4],.45,.6,[1,.5,.15],[f[0]*s.v*.6+rnd(-12,12),rnd(5,25),f[2]*s.v*.6+rnd(-12,12)],20);
   if(G.scene!=='planet')return;
