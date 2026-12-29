@@ -1,6 +1,7 @@
 // ===================== GAME: fixed 90 steps a second, no drawing in here =====================
 const RAW=(()=>{try{return JSON.parse(store.get('save'))||{}}catch(e){return{}}})();
-const SAVE=Object.assign({rv:0,junk:{rust:0},parts:{},ups:{},ship:'unga',best:{junk:0,time:0,level:0,parts:0},price:{rust:1},runs:0,method:-1},RAW);
+const SAVE=Object.assign({rv:0,junk:{ore:0},parts:{},ups:{},ship:'unga',best:{junk:0,time:0,level:0,parts:0},price:{ore:1},runs:0,method:-1},RAW);
+{const o='rust';for(const k of['junk','price'])if(SAVE[k]&&SAVE[k][o]!==undefined){SAVE[k].ore=SAVE[k][o];delete SAVE[k][o]}} // saves from before the refinery moon
 for(const u of UPS){SAVE.ups[u.k]=clamp(SAVE.ups[u.k]|0,0,3);SAVE.parts[u.p]=SAVE.parts[u.p]||[0,0,0]}
 const saveNow=()=>store.set('save',JSON.stringify(SAVE));
 if(!SHIPS[SAVE.ship])SAVE.ship='unga';
@@ -41,30 +42,31 @@ function solid(x,y,z,r,shot){ // -1 free, -2 ground, else shape number. Sets HIT
 const sign1=x=>x<0?-1:1;
 function clearLine(a,d,skip){const L=hypot(...d),n=ceil1(L/7);for(let i=2;i<n;i++){const t=i/n;if(solid(a[0]+d[0]*t,a[1]+d[1]*t,a[2]+d[2]*t,0,true)!==-1)return false}return true}
 const ceil1=x=>Math.ceil(x);
-function trenchNear(x,z){let b=1e9,r=null;for(const t of RUSTMAW.trenches){const d=trenchDist(t,x,z);if(abs(d)<abs(b)){b=d;r=t}}return[r,b]}
+function trenchNear(x,z){let b=1e9,r=null;for(const t of MOON.trenches){const d=trenchDist(t,x,z);if(abs(d)<abs(b)){b=d;r=t}}return[r,b]}
 function trenchHeading(t,s,h){const d=trenchAt(t,s)[1];let a=t.ax?atan2(1,d):atan2(d,1);if(cos(a-h)<0)a+=PI;return a}
 
 // ---- setting up a planet
 function planetReady(W){
+  G.arms=W.arms.map(a=>{const y0=atan2(a[4],a[6]),dy=wrapA(atan2(a[7],a[9])-y0);return{p:[a[0],a[1],a[2]],k:a[3],low:a[5],fire:[a[7],a[8],a[9]],y0,dy:abs(dy)<.01?PI:dy,ph:a[10],per:9+a[10]*3}});G.falls=[];G.fallT=1;
   G.W=W;W.orig=W.shapes.slice();W.owner=new Map();
   G.tg=W.targets.map(t=>({type:t.type,p:[t.x,t.y,t.z],r:t.r,shapes:t.shapes,hp:0,dead:0,cd:rnd(1,3),warn:0,aim:0,wake:random(),bob:0}));
   G.tg.forEach(t=>t.shapes.forEach(i=>W.owner.set(i,t)));
-  for(const t of RUSTMAW.trenches)for(let s=120;s<MAP;s+=205){const[c,d]=trenchAt(t,s),o=rnd(-26,26),n=sqrt(1+d*d),p=t.ax?[s-o*d/n,rnd(24,50),c+o/n]:[c+o/n,rnd(24,50),s-o*d/n];if(abs(s%410)<205)G.tg.push({type:'mine',p,r:6,shapes:[],hp:0,dead:0,bob:rnd(9)});}
+  for(const t of MOON.trenches)for(let s=120;s<MAP;s+=205){const[c,d]=trenchAt(t,s),o=rnd(-26,26),n=sqrt(1+d*d),p=t.ax?[s-o*d/n,rnd(24,50),c+o/n]:[c+o/n,rnd(24,50),s-o*d/n];if(abs(s%410)<205)G.tg.push({type:'mine',p,r:6,shapes:[],hp:0,dead:0,bob:rnd(9)});}
   for(let i=0;i<190;i++)G.tg.push({type:'rock',p:[rnd(MAP),rnd(125,230),rnd(MAP)],r:9,shapes:[],hp:0,dead:0,bob:rnd(9),m:i%3});
   G.tg=G.tg.filter(t=>t.shapes.length||solid(t.p[0],t.p[1],t.p[2],9)===-1);healPlanet(false);
 }
 function healPlanet(push=true){const W=G.W;for(const t of G.tg){if(t.dead)for(const i of t.shapes){W.shapes.set(W.orig.subarray(i*8,i*8+8),i*8);if(push)pushShape(W,i)}t.dead=0;t.hp=T.hp[t.type];t.warn=0;t.cd=rnd(.5,3)}}
-function onTrench(i,s,y){const t=RUSTMAW.trenches[i],[c,d]=trenchAt(t,s);return{p:t.ax?[s,y,c]:[c,y,s],h:t.ax?atan2(1,d):atan2(d,1)}}
+function onTrench(i,s,y){const t=MOON.trenches[i],[c,d]=trenchAt(t,s);return{p:t.ax?[s,y,c]:[c,y,s],h:t.ax?atan2(1,d):atan2(d,1)}}
 
 // ---- runs
 const newRun=()=>({t:0,level:1,top:1,junk:0,parts:[],kills:0,warned:0});
 function resetShip(){const s=G.s;G.marks=[];G.gulp=0;G.calm=0;s.hull=stat('hull');s.heat=0;s.locked=0;s.inv=1;s.kick=[0,0,0];s.rollT=0;G.plates=4;G.combo=0;G.shots=[];G.bolts=[];G.junk=[];G.loose=[];G.geys=[];G.warden=null}
-function startGame(){ // from the title: straight into the clouds above Rustmaw
+function startGame(){ // from the title: straight into the clouds above the moon
   G.mode='fly';resetShip();G.run=newRun();dropIn(0,3000);G.hint=0;
 }
 function dropIn(ti,s){
-  const o=onTrench(ti,s,T.dropAlt),q=G.s;G.scene='planet';G.mode='fly';G.parters=[];G.target=null;q.p=o.p;q.h=o.h;q.pt=-.62;q.bank=0;q.v=190;q.kick=[0,0,0];G.st.x=G.st.y=0;G.in.idle=9;G.assist=1;G.assistT=1.3;IN.mouse=null;G.near=[];G.nearT=0;G.warden=null;G.geys=[];
-  healPlanet();if(!G.run)G.run=newRun();q.inv=1.5;say('RUSTMAW',C.gold,3.2,1);say('THE SCRAPYARD PLANET',C.ivory,3.2);SFX.boost();G.snap=1;
+  const o=onTrench(ti,s,T.dropAlt),q=G.s;G.scene='planet';G.mode='fly';G.parters=[];G.target=null;q.p=o.p;q.h=o.h;q.pt=-.62;q.bank=0;q.v=190;q.kick=[0,0,0];G.st.x=G.st.y=0;G.in.idle=9;G.assist=1;G.assistT=1.3;IN.mouse=null;G.near=[];G.nearT=0;G.warden=null;G.geys=[];G.falls=[];
+  healPlanet();if(!G.run)G.run=newRun();q.inv=1.5;say(MOON_NAME,C.gold,3.2,1);say(MOON_LINE,C.ivory,3.2);SFX.boost();G.snap=1;
 }
 function enterSpace(){
   const q=G.s;G.scene='space';G.mode='fly';G.assist=0;G.near=[];G.loose=[];G.parters=[];G.target=null;q.p=[0,0,2450];q.h=.04;q.pt=0;q.bank=0;q.v=stat('boost');q.kick=[0,0,0];G.glance=2.4;G.shots=[];G.junk=[];G.bolts=[];G.geys=[];G.warden=null;G.snap=1;G.st.x=G.st.y=0;
@@ -86,12 +88,12 @@ function hurt(n,why,by){
 }
 function wreckShip(why){
   const s=G.s;s.hull=0;G.mode='crash';G.crashT=0;G.why=why;boom(s.p,1.7);face('betrayed',5);G.barkT=0;bark('crash');
-  const lost=round(SAVE.junk.rust*T.wreckLoss);SAVE.junk.rust-=lost;G.run.lost=lost;G.run.lostParts=G.run.parts.length;G.run.parts=[];G.run.wrecked=1;saveNow();
+  const lost=round(SAVE.junk.ore*T.wreckLoss);SAVE.junk.ore-=lost;G.run.lost=lost;G.run.lostParts=G.run.parts.length;G.run.parts=[];G.run.wrecked=1;saveNow();
 }
 function finishRun(){
   const r=G.run;if(!r){G.tally=null;return}for(const p of r.parts)SAVE.parts[p.k][p.g]++;
   const b=SAVE.best;r.best={...b};if(!r.wrecked){b.junk=max(b.junk,r.junk)}b.time=max(b.time,r.t);b.level=max(b.level,r.top);b.parts=max(b.parts,r.parts.length);
-  SAVE.runs++;SAVE.price.rust=clamp(.75+random()*.5,.75,1.25);G.tally=r;G.run=null;saveNow();
+  SAVE.runs++;SAVE.price.ore=clamp(.75+random()*.5,.75,1.25);G.tally=r;G.run=null;saveNow();
 }
 // ---- effects
 function puff(kind,p,size,life,col,v=[0,0,0],grav=0,stretch=0,grow=0){if(G.parters.length<1100)G.parters.push({k:kind,p:[...p],s:size,t:0,l:life,c:col,v,g:grav,st:stretch,gr:grow,sd:random()})}
@@ -100,17 +102,17 @@ function boom(p,k=1){
   for(let i=0;i<5*k;i++)puff(1,[p[0]+rnd(-9,9)*k,p[1]+rnd(0,12)*k,p[2]+rnd(-9,9)*k],rnd(9,15)*k,rnd(1.8,3.2),[.17,.14,.19],[rnd(-6,6),rnd(9,20),rnd(-6,6)],0,0,7);
   puff(2,p,7*k,.5,[1,.84,.55],[0,0,0],0,0,95*k);
   for(let i=0;i<14*k;i++)puff(3,p,.55,rnd(.4,.9),[1,.62,.2],[rnd(-95,95),rnd(0,115),rnd(-95,95)],90,1);
-  for(let i=0;i<7*k;i++)puff(4,p,rnd(1,2.6)*k,rnd(.9,1.6),pick([K.steel,K.dred,K.yel,K.dark]),[rnd(-60,60),rnd(10,85),rnd(-60,60)],85);
+  for(let i=0;i<7*k;i++)puff(4,p,rnd(1,2.6)*k,rnd(.9,1.6),pick([K.slate,K.bone,K.trim,K.dark]),[rnd(-60,60),rnd(10,85),rnd(-60,60)],85);
   const d=hypot(...rel(p));SFX.boom(clamp(k*(1-d/1300),.12,1.6));if(d<240)G.shake=max(G.shake,.65*k*(1-d/240));
 }
 // ---- kills, junk and parts
 function kill(t){
   const s=G.s,sp=G.scene==='space';t.dead=1;
   if(t.shapes.length){const S=G.W.shapes;t.shapes.forEach((i,n)=>{const o=i*8;if(n){S[o+3]=7+8*7}else{S[o+3]=0+8*7;S[o+5]=min(4,S[o+5]*.2);S[o+4]*=.9;if(S[o+6]<1)S[o+6]=S[o+4]}pushShape(G.W,i)})}
-  boom(t.p,{tank:1.1,battery:1.2,furnace:2.1,wreck:1.7,mine:.8,rock:.8,warden:3.2}[t.type]);
+  boom(t.p,{tank:1.1,battery:1.2,furnace:2.1,hauler:1.7,mine:.8,rock:.8,warden:3.2}[t.type]);
   G.combo=G.comboT>0?min(T.comboMax,G.combo+1):1;G.comboT=T.comboTime;G.run&&G.run.kills++;
   const lv=G.run?min(5,G.run.level):1,mul=T.junkMul[lv-1]*(1+T.comboJunk*(G.combo-1)),tot=round(T.junk[t.type]*mul),n=clamp(round(tot/14),3,22);
-  for(let i=0;i<n;i++)G.junk.push({p:[t.p[0]+rnd(-6,6),t.p[1]+rnd(0,8),t.p[2]+rnd(-6,6)],v:[rnd(-34,34),rnd(8,46),rnd(-34,34)],n:tot/n,t:0,r:random(),c:pick([K.steel,K.srust,K.yel,K.dred])});
+  for(let i=0;i<n;i++)G.junk.push({p:[t.p[0]+rnd(-6,6),t.p[1]+rnd(0,8),t.p[2]+rnd(-6,6)],v:[rnd(-34,34),rnd(8,46),rnd(-34,34)],n:tot/n,t:0,r:random(),c:pick([K.ore,K.ore,K.slate,K.band1])});
   if(!sp){const ch=T.partChance[t.type]||0,cnt=t.type==='warden'?3:random()<ch?1:0;for(let i=0;i<cnt;i++){const g=t.type==='warden'?2:pick(T.partGrades[lv-1]);G.loose.push({p:[t.p[0]+rnd(-9,9)*cnt,t.type==='warden'?max(groundH(t.p[0],t.p[2])+25,45):t.p[1]+14,t.p[2]+rnd(-9,9)*cnt],k:random()<.5?'bulkhead':'winch',g,t:26})}}
   // tanks set their neighbours off
   if(t.type==='tank')for(const o of G.near)if(!o.dead&&o!==t&&o.type!=='battery'&&hypot(...rel(o.p,t.p))<27)o.fuse=.12+random()*.18;
@@ -118,8 +120,8 @@ function kill(t){
 }
 function hitTarget(t,p,k=1){if(t.dead)return;t.hp-=k*T.hp.battery/stat('bolts');t.lit=.12;for(let i=0;i<4;i++)puff(3,p,.4,.3,[1,.85,.5],[rnd(-45,45),rnd(0,55),rnd(-45,45)],60,1);SFX.clank();if(t.hp<=0.001)kill(t)}
 function gainJunk(n){
-  const cap=stat('hold'),a=SAVE.junk.rust;SAVE.junk.rust=max(a,min(cap,a+n));G.gulp=.5;const got=SAVE.junk.rust-a;if(G.run)G.run.junk+=got;
-  if(a<cap&&SAVE.junk.rust>=cap){say('HOLD FULL',C.gold,3,1);G.barkT=0;bark('full');say('STAY FOR PARTS, OR GET OUT?',C.ivory,3);SFX.part()}
+  const cap=stat('hold'),a=SAVE.junk.ore;SAVE.junk.ore=max(a,min(cap,a+n));G.gulp=.5;const got=SAVE.junk.ore-a;if(G.run)G.run.junk+=got;
+  if(a<cap&&SAVE.junk.ore>=cap){say('HOLD FULL',C.gold,3,1);G.barkT=0;bark('full');say('STAY FOR PARTS, OR GET OUT?',C.ivory,3);SFX.part()}
 }
 // ---- one step of the world
 function step(dt){
@@ -185,14 +187,14 @@ function autoSteer(y){ // follow the nearest trench
 function clock(dt){
   const r=G.run,s=G.s;if(!r)return;const a=r.t;r.t+=dt;const lv=1+floor(r.t/T.dangerStep),b=1+floor(a/T.dangerStep);r.level=min(5,lv);r.top=max(r.top,r.level);
   const left=T.dangerStep-(r.t%T.dangerStep);r.warn=lv<5&&left<T.dangerWarn;if(r.warn&&floor(left*2)!==floor((left+dt)*2))SFX.warn();
-  if(lv!==b&&lv<=5){SFX.skull();G.shake=max(G.shake,.5);say('DANGER '+lv,C.hot,3,1);say(['','MORE GUNS ARE AWAKE','THE FURNACES OVERFLOW','THE HULL IS COMING APART','THE REPO CRANE IS HERE'][lv-1],C.ivory,3)}
-  const w=(T.wear[r.level-1]+(lv>5?(lv-5)*T.wearAfter:0))*ROUGH.rustmaw*(1-stat('seal')/100);r.wear=w;
+  if(lv!==b&&lv<=5){SFX.skull();G.shake=max(G.shake,.5);say('DANGER '+lv,C.hot,3,1);say(['','MORE GUNS ARE AWAKE','THE FURNACES OVERFLOW','THE HULL IS COMING APART','THE REPO ARM IS HERE'][lv-1],C.ivory,3)}
+  const w=(T.wear[r.level-1]+(lv>5?(lv-5)*T.wearAfter:0))*ROUGH.moon*(1-stat('seal')/100);r.wear=w;
   if(s.p[1]<T.cloudLow)s.hull-=w*dt;if(s.hurt<=0)s.hull=min(stat('hull'),s.hull+stat('patch')*dt);
   if(s.hull<=0){wreckShip('SHAKEN TO BITS');return}
   G.groanT-=dt;if(G.groanT<0){G.groanT=rnd(3,8)/(1+r.level*.35);SFX.groan(r.level)}
   // slag geysers from level 3
   if(r.level>=3){G.geyT-=dt;if(G.geyT<=0){G.geyT=rnd(.8,1.7)/(r.level-2+.4);const d=rnd(230,430)+s.boost*150,o=rnd(-34,34),x=s.p[0]+sin(s.h)*d+cos(s.h)*o,z=s.p[2]+cos(s.h)*d-sin(s.h)*o;G.geys.push({p:[x,groundH(x,z),z],t:0,hit:0})}}
-  if(r.level>=5&&!G.warden&&!r.warden&&s.p[1]<260){r.warden=1;const x=s.p[0]+sin(s.h)*760,z=s.p[2]+cos(s.h)*760;G.warden={type:'warden',p:[x,150,z],r:30,hp:T.hp.warden,dead:0,shapes:[],h:s.h+PI,step:0,claw:0,cT:0,cp:null,wt:0}}
+  if(r.level>=5&&!G.warden&&!r.warden&&s.p[1]<260){r.warden=1;const x=s.p[0]+sin(s.h)*760,z=s.p[2]+cos(s.h)*760;G.warden={type:'warden',p:[x,groundH(x,z)+118,z],r:30,hp:T.hp.warden,dead:0,shapes:[],h:s.h+PI,step:0,claw:0,cT:0,cp:null,wt:0}}
 }
 function guns(dt,title){
   const s=G.s,I=G.in;if(!s.locked&&I.fire&&!title&&(G.scene==='planet'||rel(STATION)[2]>1200||hypot(...rel(STATION))>1300)){
@@ -233,7 +235,7 @@ function foes(dt,title){
   for(const t of G.near){
     if(t.dead)continue;if(t.lit>0)t.lit-=dt;if(t.fuse!==undefined){t.fuse-=dt;if(t.fuse<=0){t.fuse=undefined;kill(t);continue}}
     if(title)continue;
-    if(t.type==='mine'||t.type==='rock'){const d=hypot(...rel(t.p));if(d<t.r+4.5){const ram=s.rollT>0&&ship().ram;kill(t);if(ram){say('SAWN UP',C.gold,1);SFX.saw();continue}hurt(T.dmg[t.type],t.type==='mine'?'HIT A MINE':'HIT AN ASTEROID',true);if(G.mode!=='fly')return}continue}
+    if(t.type==='mine'||t.type==='rock'){const d=hypot(...rel(t.p));if(d<t.r+4.5){const ram=s.rollT>0&&ship().ram;kill(t);if(ram){say('SAWN UP',C.gold,1);SFX.saw();continue}hurt(T.dmg[t.type],t.type==='mine'?'HIT A MINE':'HIT PLANET DEBRIS',true);if(G.mode!=='fly')return}continue}
     if(t.type!=='battery'||t.wake>awake)continue;
     const d=rel(s.p,t.p),l=hypot(...d);t.aim=atan2(d[0],d[2]);t.el=Math.asin(clamp(d[1]/l,-1,1));
     if(t.warn>0){t.warn-=dt;if(t.warn<=0){ // fire, leading the ship
@@ -255,17 +257,52 @@ function foes(dt,title){
   if(G.warden)wardenStep(dt);
 }
 function wardenStep(dt){
-  const w=G.warden,s=G.s;if(w.lit>0)w.lit-=dt;if(w.dead){G.warden=null;say('CRANE REPOSSESSED',C.gold,3,1);return}
-  const d=rel(s.p,w.p),l=hypot(d[0],d[2]);w.h+=clamp(wrapA(atan2(d[0],d[2])-w.h),-1,1)*dt*.5;const sp=l>90?34:0;w.p[0]+=sin(w.h)*sp*dt;w.p[2]+=cos(w.h)*sp*dt;w.step+=dt*(sp?2.2:.4);w.p[1]=lerp(w.p[1],178+3*sin(w.step*2),dt*2);
+  const w=G.warden,s=G.s;if(w.lit>0)w.lit-=dt;if(w.dead){G.warden=null;say('REPO ARM REPOSSESSED',C.gold,3,1);return}
+  const d=rel(s.p,w.p),l=hypot(d[0],d[2]);w.h+=clamp(wrapA(atan2(d[0],d[2])-w.h),-1,1)*dt*.5;const sp=l>90?34:0;w.p[0]+=sin(w.h)*sp*dt;w.p[2]+=cos(w.h)*sp*dt;w.step+=dt*(sp?2.2:.4);w.p[1]=lerp(w.p[1],groundH(w.p[0],w.p[2])+118,dt*1.5);
   if(floor(w.step/PI)!==floor((w.step-dt*2.2)/PI)&&l<700){SFX.boom(.25);G.shake=max(G.shake,.25)}
   if(l>1700){const x=s.p[0]+sin(s.h)*800,z=s.p[2]+cos(s.h)*800;w.p[0]=x;w.p[2]=z}
   // claw: hangs, twitches as a warning, then grabs
-  const home=[w.p[0],w.p[1]-52,w.p[2]];w.cp=w.cp||[...home];w.cT-=dt;const D=hypot(...rel(s.p,w.p));
+  const home=[w.p[0]+sin(w.h)*80,w.p[1]-18,w.p[2]+cos(w.h)*80];w.cp=w.cp||[...home];w.cT-=dt;const D=hypot(...rel(s.p,w.p));
   if(w.claw===0){w.cp=w.cp.map((x,i)=>x+(home[i]-x)*min(1,dt*4));if(w.cT<0&&D<270){w.claw=1;w.cT=.75;SFX.claw();say('CLAW! ROLL!',C.hot,.9)}}
   else if(w.claw===1){w.cp[1]+=sin(w.cT*40)*.8;if(w.cT<0){w.claw=2;w.cT=1.0}}
   else{const f=fwdOf(s.h,s.pt),a=rel(s.p,w.cp).map((x,i)=>x+f[i]*s.v*.22),m=hypot(...a)||1,v=min(330*dt,m);for(let i=0;i<3;i++)w.cp[i]+=a[i]/m*v;
     if(hypot(...rel(s.p,w.cp))<15){w.claw=0;w.cT=3;if(s.rollT>0)say('SLIPPED THE CLAW',C.green,1.2);else{G.grab=1.1;hurt(T.dmg.claw,'REPOSSESSED',true);say('GRABBED!',C.hot,1.4);if(G.mode!=='fly')return}}else if(w.cT<0){w.claw=0;w.cT=2.6}}
-  if(D<27){hurt(T.dmg.crash*1.5,'FLEW INTO THE REPO CRANE');s.kick=d.map(x=>x/D*90)}
+  if(D<27){hurt(T.dmg.crash*1.5,'FLEW INTO THE REPO ARM');s.kick=d.map(x=>x/D*90)}
+}
+// ---- the robot arms: every one runs the same stiff routine on its own clock, so nothing has to be stored
+// keys: time, turn from pile (0) to fire (1), reach, height above or below the shoulder, holding
+const ARMK=[[0,0,52,-6,0],[.07,0,52,-6,0],[.15,0,52,-22,0],[.20,0,52,-22,1],[.29,0,46,14,1],[.34,0,46,14,1],[.54,1,46,14,1],[.60,1,30,26,1],[.66,1,30,26,1],[.70,1,66,16,1],[.71,1,70,10,0],[.80,1,70,8,0],[.86,1,46,8,0],[.98,0,52,-6,0],[1,0,52,-6,0]];
+const ARM1=44,ARM2=40,ARMFLY=.095;
+function armLinks(yaw,x,y,k){ // two links to a point x out and y up from the shoulder, elbow upward
+  const a=ARM1*k,b=ARM2*k,d=clamp(hypot(x,y),abs(a-b)+2,(a+b)*.995),q=atan2(y,x)+Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1)),ex=cos(q)*a,ey=sin(q)*a,t=atan2(y,x),cx=cos(t)*d,cy=sin(t)*d;
+  return{yaw,p1:q,p2:atan2(cy-ey,cx-ex),elbow:[sin(yaw)*ex,ey,cos(yaw)*ex],claw:[sin(yaw)*cx,cy,cos(yaw)*cx]}}
+function armPose(a,time){
+  const u=(time/a.per+a.ph)%1;let i=1;while(ARMK[i][0]<u)i++;const A=ARMK[i-1],B=ARMK[i],q=smooth(A[0],B[0],u),m=j=>lerp(A[j],B[j],q),o=armLinks(a.y0+a.dy*m(1),m(2)*a.k,m(1)<.02&&m(3)<0?lerp(-6,min(-6,a.low/a.k),clamp((-6-m(3))/16))*a.k:m(3)*a.k,a.k);
+  o.u=u;o.held=A[4]&&B[4];const f=(u-.705)/ARMFLY;if(f>=0&&f<1){const s=armLinks(a.y0+a.dy,68*a.k,13*a.k,a.k).claw;o.fly=s.map((x,j)=>lerp(x,a.fire[j],f)+(j===1?26*a.k*4*f*(1-f)*.5:0))}
+  return o}
+function arms(dt){
+  const s=G.s;for(const a of G.arms){
+    const d=rel(a.p),l=hypot(d[0],d[2]);if(l>900)continue;const u=(G.time/a.per+a.ph)%1,v=u-dt/a.per,hit=.705+ARMFLY;
+    if(v<hit&&u>=hit){const p=a.p.map((x,i)=>x+a.fire[i]);for(let i=0;i<7;i++)puff(0,[p[0]+rnd(-6,6),p[1]+2,p[2]+rnd(-6,6)],rnd(4,8),rnd(.5,.9),[1,1,1],[rnd(-10,10),rnd(24,62),rnd(-10,10)],50,0,5);for(let i=0;i<9;i++)puff(3,p,.6,rnd(.5,1),[1,.62,.2],[rnd(-45,45),rnd(40,105),rnd(-45,45)],90,1);if(l<500)SFX.boom(.3*(1-l/520))}
+    if(l<130*a.k&&G.mode==='fly'&&s.inv<=0){ // the arm is solid
+      const o=armPose(a,G.time),q=rel(s.p,a.p);for(const[A,B]of[[[0,0,0],o.elbow],[o.elbow,o.claw]]){const e=B.map((x,i)=>x-A[i]),w=q.map((x,i)=>x-A[i]),t=clamp((w[0]*e[0]+w[1]*e[1]+w[2]*e[2])/(e[0]*e[0]+e[1]*e[1]+e[2]*e[2]||1)),n=w.map((x,i)=>x-e[i]*t),D=hypot(...n);
+        if(D<4.6*a.k+3){hurt(T.dmg.crash,'HIT BY A ROBOT ARM');s.kick=n.map(x=>x/(D||1)*70);break}}}
+  }
+}
+// ---- wreckage of the planet, still raining down. Harmless, but it lands with a bang
+function debrisFall(dt){
+  const s=G.s,lv=G.run?G.run.level:1;G.fallT-=dt;
+  if(G.fallT<=0&&G.falls.length<18){G.fallT=rnd(.14,.5)/(1+lv*.18);const d=rnd(150,820),o=rnd(-.75,.75)*d,x=s.p[0]+sin(s.h)*d+cos(s.h)*o,z=s.p[2]+cos(s.h)*d-sin(s.h)*o,y=groundH(x,z),n=rnd(420,520),v=rnd(210,300),dir=GIANT.map((g,i)=>g+(i===1?.35:0)),L=hypot(...dir);
+    G.falls.push({p:dir.map((g,i)=>[x,y,z][i]+g/L*n),v:dir.map(g=>-g/L*v),k:rnd(.45,1.15),m:floor(random()*3),r:rnd(9),t:0})}
+  for(const f of G.falls){f.t+=dt;for(let i=0;i<3;i++)f.p[i]+=f.v[i]*dt;f.e=(f.e||0)-dt;if(f.e<0){f.e=.045;puff(6,[f.p[0]+rnd(-1,1),f.p[1],f.p[2]+rnd(-1,1)],f.k*2.2,.8,pick([[1,.5,.15],[1,.75,.4]]),[0,8,0]);if(random()<.3)puff(1,f.p,f.k*3,.7,[.30,.25,.34],[0,3,0],0,0,2)}
+    if(f.t>4||solid(f.p[0],f.p[1],f.p[2],.5,true)!==-1){f.t=9;tinyBoom(f.p,f.k)}}
+  G.falls=G.falls.filter(f=>f.t<9);
+}
+function tinyBoom(p,k){
+  for(let i=0;i<4;i++)puff(0,[p[0]+rnd(-2,2),p[1]+rnd(0,3),p[2]+rnd(-2,2)],rnd(3,6)*(k+.6),rnd(.4,.7),[1,1,1],[rnd(-10,10),rnd(6,20),rnd(-10,10)],0,0,7);
+  puff(2,[p[0],p[1]+1.5,p[2]],2,.3,[1,.84,.55],[0,0,0],0,0,34*(k+.4));puff(1,[p[0],p[1]+3,p[2]],5*(k+.6),1.6,[.42,.39,.44],[rnd(-3,3),9,rnd(-3,3)],0,0,5);
+  for(let i=0;i<6;i++)puff(3,p,.4,rnd(.3,.6),[1,.66,.25],[rnd(-50,50),rnd(20,70),rnd(-50,50)],90,1);for(let i=0;i<3;i++)puff(4,p,rnd(.6,1.4),rnd(.5,1),pick([K.band1,K.band2,K.rock]),[rnd(-26,26),rnd(18,46),rnd(-26,26)],80);
+  const l=hypot(...rel(p));if(l<420)SFX.boom(.24*(1-l/430)+.03);
 }
 function pickups(dt){
   const s=G.s,f=fwdOf(s.h,s.pt),suck=G.suck>0&&ship().suck||0; // the Second Breakfast rolls to swallow everything nearby
@@ -283,10 +320,11 @@ function pickups(dt){
 function deco(dt){ // smoke, embers, torn plates
   const s=G.s,h=s.hull/stat('hull'),f=fwdOf(s.h,s.pt);
   if(SAVE.ship==='panda'){G.ringT=(G.ringT||0)-dt;if(G.ringT<0){G.ringT=s.boost>.5?.2:.42;puff(2,[s.p[0]-f[0]*13,s.p[1]-f[1]*13+.3,s.p[2]-f[2]*13],.6,.75,s.boost>.5?[.45,.8,1]:[1,.80,.58],[f[0]*s.v*.45,3,f[2]*s.v*.45],0,0,4.6)}} // smoke rings
+  if(ship().core&&s.boost>.5&&G.mode==='fly'){G.pop=(G.pop===undefined?1:G.pop)-dt;if(G.pop<0){G.pop=rnd(.18,.9);const e=pick(ship().eng),r=[cos(s.h),0,-sin(s.h)],p=s.p.map((x,i)=>x+r[i]*e[0]+f[i]*(e[2]-3));for(let i=0;i<4;i++)puff(0,p.map(x=>x+rnd(-1,1)),rnd(1.2,2.4),rnd(.2,.4),[1,1,1],f.map(x=>x*s.v*.7+rnd(-12,12)),0,0,5);for(let i=0;i<5;i++)puff(3,p,.35,rnd(.2,.4),[1,.7,.25],f.map(x=>x*s.v*.6+rnd(-40,40)),30,1);SFX.pop()}} // the backfire
   const want=h>.75?4:h>.55?3:h>.36?2:h>.18?1:0;if(want<G.plates){G.plates--;const o=MODELS[SAVE.ship]?MODELS[SAVE.ship].platePos[G.plates]:[0,1,0];SFX.clank();SFX.hit();for(let i=0;i<4;i++)puff(4,[s.p[0]+o[0]*cos(s.h),s.p[1]+o[1],s.p[2]-o[0]*sin(s.h)],1.6,1.3,pick(SAVE.ship==='panda'?[K.steel,K.copper,K.bamboo]:[K.u_metal,K.u_hull,K.u_cream]),[f[0]*s.v*.5+rnd(-20,20),rnd(10,40),f[2]*s.v*.5+rnd(-20,20)],60)}else if(want>G.plates&&h>.9)G.plates=4;
   if(h<.55&&random()<dt*(1-h)*42)puff(1,[s.p[0]-f[0]*6,s.p[1]+1.5,s.p[2]-f[2]*6],.9,.9,h<.3?[.12,.09,.12]:[.34,.30,.34],[f[0]*s.v*.55,14,f[2]*s.v*.55],0,0,3);
   if(h<.3&&random()<dt*22)puff(6,[s.p[0]-f[0]*4,s.p[1]+1,s.p[2]-f[2]*4],.45,.6,[1,.5,.15],[f[0]*s.v*.6+rnd(-12,12),rnd(5,25),f[2]*s.v*.6+rnd(-12,12)],20);
-  if(G.scene!=='planet')return;
+  if(G.scene!=='planet')return;arms(dt);debrisFall(dt);
   const lv=G.run?G.run.level:1;
   if(s.p[1]<150&&random()<dt*(14+lv*8)){const d=rnd(50,330),o=rnd(-60,60),x=s.p[0]+sin(s.h)*d+cos(s.h)*o,z=s.p[2]+cos(s.h)*d-sin(s.h)*o;puff(6,[x,groundH(x,z)+1,z],.6,2.2,pick([[1,.42,.1],[1,.7,.35]]),[rnd(-5,5),rnd(12,34),rnd(-5,5)])}
   if(lv>=3&&random()<dt*30*(lv-2)){const d=rnd(20,130);puff(8,[s.p[0]+f[0]*d+rnd(-50,50),s.p[1]+f[1]*d+rnd(-10,40),s.p[2]+f[2]*d+rnd(-50,50)],.4,1.4,pick([[.77,.34,.18],[.36,.34,.37]]),[rnd(-20,20),-14,rnd(-20,20)])}
@@ -298,8 +336,8 @@ function stepParticles(dt){
 function spaceStep(dt){
   const s=G.s,r=hypot(...s.p),d=rel(STATION),D=hypot(...d);
   G.cloud=1-smooth(1960,2380,r);
-  for(const t of G.rocks){if(t.dead)continue;if(t.lit>0)t.lit-=dt;if(hypot(...rel(t.p))<t.r+4.5){kill(t);hurt(T.dmg.rock,'HIT AN ASTEROID')}if(G.mode!=='fly')return}
-  if(r<1985){const o=floor(random()*RUSTMAW.trenches.length);dropIn(o,rnd(MAP));return}
+  for(const t of G.rocks){if(t.dead)continue;if(t.lit>0)t.lit-=dt;if(hypot(...rel(t.p))<t.r+4.5){kill(t);hurt(T.dmg.rock,'HIT PLANET DEBRIS')}if(G.mode!=='fly')return}
+  if(r<1985){const o=floor(random()*MOON.trenches.length);dropIn(o,rnd(MAP));return}
   if(r<2100)G.left=0;
   G.awayT=(G.awayT||0)-dt;G.canDock=D<T.pullRange&&G.awayT<=0;
   // the Pawnjaw takes hold by itself: always on the way home, and otherwise when the ship heads for it
@@ -322,7 +360,7 @@ function stepDock(dt){
     if(k.t>dur+1.1){finishRun();resetShip();G.mode='trade';openTrade()}
   }else{ // spat out at full boost, facing the planet
     const q=k.t;if(q<.55){G.jaw=1-smooth(0,.5,q);s.v=0;return}if(!k.c){k.c=1;SFX.boost();SFX.clang();G.shake=1}
-    s.boost=1;s.v=min(stat('boost'),s.v+dt*700);const f=fwdOf(s.h,s.pt);for(let i=0;i<3;i++)s.p[i]+=f[i]*s.v*dt;if(q>1.9){G.mode='fly';G.left=0;G.awayT=9;G.in.idle=9;say('RUSTMAW AHEAD',C.gold,2.5);say('DIVE INTO IT',C.ivory,2.5)}
+    s.boost=1;s.v=min(stat('boost'),s.v+dt*700);const f=fwdOf(s.h,s.pt);for(let i=0;i<3;i++)s.p[i]+=f[i]*s.v*dt;if(q>1.9){G.mode='fly';G.left=0;G.awayT=9;G.in.idle=9;say(MOON_NAME+' AHEAD',C.gold,2.5);say('DIVE INTO IT',C.ivory,2.5)}
   }
 }
 function undock(){const s=G.s;resetShip();G.scene='space';makeSpace();G.mode='undock';G.dk={t:0,c:0};s.p=[STATION[0],STATION[1]-8,STATION[2]+15];const d=rel([0,0,0]);s.h=atan2(d[0],d[2]);s.pt=atan2(d[1]+30,hypot(d[0],d[2]));s.bank=0;s.v=0;G.run=null;G.jaw=1;G.snap=1;G.cloud=0;saveNow()}
@@ -333,9 +371,9 @@ function stepCrash(dt){
 }
 // ---- trading rules
 const Shop={
-  price:()=>JUNK[0].pay*SAVE.price.rust, charge:()=>JUNK[0].charge*SAVE.price.rust,
-  sell(n){n=min(n,floor(SAVE.junk.rust));if(n<=0)return 0;const r=round(n*this.price());SAVE.junk.rust-=n;if(SAVE.junk.rust<1)SAVE.junk.rust=0;SAVE.rv+=r;saveNow();return r},
-  buy(n){n=min(n,floor(stat('hold')-SAVE.junk.rust),floor(SAVE.rv/this.charge()));if(n<=0)return 0;const r=Math.ceil(n*this.charge());SAVE.rv=max(0,SAVE.rv-r);SAVE.junk.rust+=n;saveNow();return r},
+  price:()=>JUNK[0].pay*SAVE.price.ore, charge:()=>JUNK[0].charge*SAVE.price.ore,
+  sell(n){n=min(n,floor(SAVE.junk.ore));if(n<=0)return 0;const r=round(n*this.price());SAVE.junk.ore-=n;if(SAVE.junk.ore<1)SAVE.junk.ore=0;SAVE.rv+=r;saveNow();return r},
+  buy(n){n=min(n,floor(stat('hold')-SAVE.junk.ore),floor(SAVE.rv/this.charge()));if(n<=0)return 0;const r=Math.ceil(n*this.charge());SAVE.rv=max(0,SAVE.rv-r);SAVE.junk.ore+=n;saveNow();return r},
   why(u){const l=SAVE.ups[u.k];if(l>=3)return'FITTED';const c=UPCOST[l],have=this.count(u,l);if(have<c.n)return'PARTS';if(SAVE.rv<c.r)return'RIVETS';return''},
   count(u,l){const a=SAVE.parts[u.p];let n=0;for(let g=UPCOST[l].g;g<3;g++)n+=a[g];return n}, // a better part always does the job
   fit(u){if(this.why(u))return false;const l=SAVE.ups[u.k],c=UPCOST[l];SAVE.rv-=c.r;let n=c.n;const a=SAVE.parts[u.p];for(let g=c.g;g<3;g++){const k=min(n,a[g]);a[g]-=k;n-=k}SAVE.ups[u.k]++;G.s.hull=stat('hull');saveNow();return true}

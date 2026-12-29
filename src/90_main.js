@@ -93,9 +93,10 @@ function drawThings(t,cam,time){
     if(e.type==='rock')drawModel(MODELS.rock[e.m],M4(yawB(time*.2+e.bob,time*.13+e.bob),[d[0],d[1]+2*sin(time+e.bob),d[2]]),o);
     else if(e.type==='mine')drawModel(MODELS.mine,M4(yawB(time*.7+e.bob,.4*sin(time+e.bob)),d),o);
     else if(e.type==='battery'){const b=yawB(e.aim||0),m=[d[0],d[1]-3,d[2]];drawModel(MODELS.turret,M4(b,m),o);drawModel(MODELS.eye,M4(b,m,1),{ship:-1,tint:e.warn>0&&time%.12<.06?[1,1,.9,1]:e.wake>T.gunsAwake[(G.run?G.run.level:1)-1]?[.16,.13,.18,1]:NOTINT})}}
-  if(!sp&&G.warden&&!G.warden.dead){const w=G.warden,b=yawB(w.h),d=at(w.p),o={ship:-1,tint:w.lit>0?HOTTINT:NOTINT};drawModel(MODELS.crane,M4(b,d),o);
-    for(const a of[-1,1])for(const c of[-1,1]){const ph=w.step+(a*c>0?0:PI),sw=sin(ph)*.38,hip=[0,1,2].map(i=>d[i]+b.r[i]*a*88+b.f[i]*c*8),l=yawB(w.h,sw+c*.16),kn=hip.map((x,i)=>x-l.u[i]*52),q=yawB(w.h,-sw*.4-c*.22-max(0,cos(ph))*.35);drawModel(MODELS.leg,M4(l,hip),o);drawModel(MODELS.shin,M4(q,kn),o)}
-    if(w.cp){const c=at(w.cp);drawModel(MODELS.claw,M4(yawB(w.h+time*.6),c),{ship:-1,tint:w.claw===1&&time%.12<.06?WARN:NOTINT});const a=[d[0]-c[0],d[1]-c[1]+4,d[2]-c[2]];part(c.map((x,i)=>x+a[i]/2),.9,a,3,0,[.2,.16,.2],0)}}
+  const armDraw=(d,o,k,op,heldM)=>{const add=v=>d.map((x,i)=>x+v[i]);drawModel(MODELS.armBase,M4(yawB(o.yaw),d,k),op);drawModel(MODELS.armUp,M4(yawB(o.yaw,o.p1),d,k),op);drawModel(MODELS.armFore,M4(yawB(o.yaw,o.p2),add(o.elbow),k),op);drawModel(MODELS.claw,M4(yawB(o.yaw),add(o.claw),k),o.warn||op);if(o.held)drawModel(MODELS.rock[heldM],M4(yawB(o.yaw+1),add([o.claw[0],o.claw[1]-12*k,o.claw[2]]),.62*k),op)};
+  if(!sp)for(const a of G.arms||[]){const d=at(a.p);if(hypot(d[0],d[2])>1500||!see(d,110))continue;const o=armPose(a,time),op={ship:-1},m=floor(a.ph*97)%3;armDraw(d,o,a.k,op,m);if(o.fly){const q=o.fly.map((x,i)=>x+d[i]);drawModel(MODELS.rock[m],M4(yawB(time*5,time*4),q,.62*a.k),op)}}
+  if(!sp)for(const f of G.falls||[]){const d=at(f.p);if(!see(d,30))continue;drawModel(MODELS.rock[f.m],M4(yawB(f.r+f.t*4,f.t*3),d,f.k),{ship:-1});const v=norm(f.v);part(d.map((x,i)=>x-v[i]*30*f.k),f.k*2.8,v.map(x=>x*30*f.k),3,0,[1,.55,.2],0)}
+  if(!sp&&G.warden&&!G.warden.dead){const w=G.warden,d=at(w.p),op={ship:-1,tint:w.lit>0?HOTTINT:NOTINT},c=w.cp?rel(w.cp,w.p):[0,-18,80],o=armLinks(atan2(c[0],c[2]),hypot(c[0],c[2]),c[1],2.7);drawModel(MODELS.crawler,M4(yawB(w.h),d),op);if(w.claw===1&&time%.12<.06)o.warn={ship:-1,tint:WARN};armDraw(d,o,2.7,op,0)}
   if(sp){
     const d=at(STATION);if(see(d,300)){const j=1-(G.jaw||0),b=yawB(0),o={ship:-1};const open=(m,a)=>{const q=yawB(0,a),pv=[d[0],d[1],d[2]+100];const P=pv.map((x,i)=>x-q.f[i]*100);drawModel(m,M4(q,P),o)};
       G.jawA=j;open(MODELS.jawU,-(.03+.36*(G.jaw===undefined?1:1-G.jaw))*1);open(MODELS.jawL,.03+.10*(G.jaw===undefined?1:1-G.jaw));drawModel(MODELS.hinge,M4(b,d),o);
@@ -109,7 +110,7 @@ function drawThings(t,cam,time){
   // the ship
   const b=shipBasis(),d=at(s.p),hide=G.vw[2]>.72||(G.mode==='crash'&&G.blew),lit=sp?1:.75;
   if(!hide){const shake=G.run&&G.run.level>=3&&!CALM?rnd(-.05,.05)*(G.run.level-2):0,m=M4(b,d.map(x=>x+shake)),fl=s.inv>0&&s.hurt>3.6&&time%.1<.05?[1,.9,.8,.8]:NOTINT,o={ship:1,lit,tint:fl};
-    const H=ship(),Z=MODELS[SAVE.ship],loc=(x,y,z)=>d.map((v,i)=>v+b.r[i]*x+b.u[i]*y+b.f[i]*z),sc=(q,z=q)=>({r:b.r.map(x=>x*q),u:b.u.map(x=>x*q),f:b.f.map(x=>x*z)}),hf=clamp(SAVE.junk.rust/stat('hold'));
+    const H=ship(),Z=MODELS[SAVE.ship],loc=(x,y,z)=>d.map((v,i)=>v+b.r[i]*x+b.u[i]*y+b.f[i]*z),sc=(q,z=q)=>({r:b.r.map(x=>x*q),u:b.u.map(x=>x*q),f:b.f.map(x=>x*z)}),hf=clamp(SAVE.junk.ore/stat('hold'));
     drawModel(Z.ship,m,o);drawModel(Z.pilot,m,o);for(let i=0;i<G.plates;i++)drawModel(Z.plates[i],m,o);for(const u of UPS){const l=SAVE.ups[u.k];if(l)drawModel(Z.up[u.k][l-1],m,o)}
     if(Z.belly){ // the pot belly swells, its lid flaps at every mouthful, and the scarf streams
       const g=G.gulp>0?abs(sin(G.gulp*14)):0,q=1+.42*sqrt(hf)+.05*g,a=.15+1.0*g,c=cos(a),e=sin(a);drawModel(Z.belly,M4(sc(q,1+.1*hf),loc(0,-.75-.5*hf,-.6)),o);
@@ -117,13 +118,13 @@ function drawThings(t,cam,time){
       const w=.12*sin(time*7)-s.bank*.25,v=.10*sin(time*5.3)-.05,cw=cos(w),sw=sin(w);drawModel(Z.scarf,M4({r:b.r.map((x,i)=>x*cw-b.f[i]*sw),u:b.u,f:norm(b.f.map((x,i)=>x*cw+b.r[i]*sw-b.u[i]*v))},loc(.7,2.55,-1.0)),o);
       if(hf>.03){const k=.45+.75*sqrt(hf);drawModel(Z.loot,M4(sc(k),loc(1.35,2.0,-5.6)),o)}
     }else{ // the junk heaps up in the truck bed, the saw spins, and a loose end of tape flaps
-      if(hf>.03)drawModel(Z.loot,M4({r:b.r.map(x=>x*(.8+.4*hf)),u:b.u.map(x=>x*(.35+1.05*hf)),f:b.f.map(x=>x*(.85+.3*hf))},loc(0,.95,-3.8)),o);
-      const z=time*(CALM?2:s.rollT>0?31:13)%TAU,cz=cos(z),sz=sin(z),u1=norm(b.r.map((x,i)=>x*.74+b.f[i]*.58+b.u[i]*.34)),r1=norm(cross(u1,b.u)),f1=cross(r1,u1); // set crooked, so it shows from every side
-      drawModel(Z.saw,M4({r:r1.map((x,i)=>x*cz+f1[i]*sz),u:u1,f:f1.map((x,i)=>x*cz-r1[i]*sz)},loc(0,.55,9.0)),o);
-      const w=.3+.22*sin(time*9),cw=cos(w),sw=sin(w);drawModel(Z.tail,M4({r:b.r.map((x,i)=>x*cw+b.f[i]*sw),u:b.u,f:b.f.map((x,i)=>x*cw-b.r[i]*sw)},loc(2.85,.1,2.4)),o)}
+      if(hf>.03)drawModel(Z.loot,M4({r:b.r.map(x=>x*(.8+.4*hf)),u:b.u.map(x=>x*(.35+1.05*hf)),f:b.f.map(x=>x*(.85+.2*hf))},loc(0,1.1,-4.8)),o);
+      const z=time*(CALM?2:s.rollT>0?31:13)%TAU,cz=cos(z),sz=sin(z),u1=norm(b.u.map((x,i)=>x-b.f[i]*.10)),r1=b.r,f1=cross(r1,u1); // lying flat, tipped back a touch
+      drawModel(Z.saw,M4({r:r1.map((x,i)=>x*cz+f1[i]*sz),u:u1,f:f1.map((x,i)=>x*cz-r1[i]*sz)},loc(0,-.35,9.6)),o);
+      const w=.3+.22*sin(time*9),cw=cos(w),sw=sin(w);drawModel(Z.tail,M4({r:b.r.map((x,i)=>x*cw+b.f[i]*sw),u:b.u,f:b.f.map((x,i)=>x*cw-b.r[i]*sw)},loc(1.25,-.1,1.7)),o)}
     const on=G.mode==='crash'?.15:1,col=H.plume[0].map((x,i)=>lerp(x,H.plume[1][i],s.boost));
-    for(const[x,y,z,w]of H.eng){const L=(3.4+s.boost*6.5+s.v*.006)*(CALM?1:rnd(.85,1.12))*on*(w<.9?.8:w>1.2?1.15:1),a=b.f.map(v=>-v*L);part(loc(x,y,z).map((v,i)=>v+a[i]/2),w*(1+.25*s.boost),a,7,0,col,w*9)}
-    if(G.muz>0)for(const q of H.muz)part(loc(...q),1.3,null,0,.12,[1,1,1],time%1)}
+    for(const[x,y,z,w]of H.eng){const L=(3.4+s.boost*6.5+s.v*.006)*(CALM?1:rnd(.85,1.12))*on*(w<.9?.8:w>1.2?1.15:1),a=b.f.map(v=>-v*L);part(loc(x,y,z).map((v,i)=>v+a[i]/2),w*(1+.25*s.boost),a,7,0,col,w*9);if(H.core){const e=a.map(v=>v*.42);part(loc(x,y,z-.3).map((v,i)=>v+e[i]/2),w*.62,e,7,0,[.45,.78,1],w*5)}}
+    if(G.muz>0)for(const q of H.muz){part(loc(...q),H.flash||1.3,null,0,.12,[1,1,1],time%1);if(H.flash){part(loc(q[0],q[1],q[2]+.6),H.flash*1.7,null,5,time*9%1,[1,.76,.2],0);const a=b.f.map(v=>v*4.6);part(loc(q[0],q[1],q[2]+2.6),.8,a,3,0,[1,.86,.4],0)}}}
   else if(G.muz>0)for(const[x]of ship().muz)part([0,1,2].map(i=>d[i]+b.r[i]*x-b.u[i]*.6+b.f[i]*8),.8,null,0,.12,[1,1,1],time%1);
   for(const q of G.marks||[]){const e=at(q.p);if(!see(e,8)||hypot(...e)>700)continue;const t0=abs(q.n[1])>.9?[1,0,0]:[0,1,0],r0=norm(cross(t0,q.n)),f0=cross(r0,q.n),c=cos(q.a),z=sin(q.a),k=q.t>8?max(.01,9-q.t):1;drawModel(MODELS.paw,M4({r:r0.map((x,i)=>x*c+f0[i]*z),u:q.n,f:f0.map((x,i)=>x*c-r0[i]*z)},e,k),{ship:-1})}
   // shots, junk, sparks

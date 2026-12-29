@@ -6,13 +6,13 @@ A fast 3D arcade flight game about blowing things up for junk. Dive in, blow thi
 
 ## What is in it so far
 
-- Rustmaw, the scrapyard planet
-- Unga in the Rust Bucket: a ship welded together from everyone else's ships, with rivet guns and a buzz saw that cuts through things in a barrel roll
+- FFL1, the refinery moon: one of the moons of a planet that blew up. Giant robot arms throw its debris into the fires, and more keeps raining down
+- Unga, in a ship welded together from everyone else's ships, with rivet guns and a buzz saw that cuts through things in a barrel roll
 - Bo Dozer in the Second Breakfast: a tougher hull, a much bigger hold, firecracker shells that burst, and barrel rolls that suck in junk
-- The five-level danger clock, slag geysers and the Repo Crane
+- The five-level danger clock, slag geysers and the Repo Arm
 - The Pawnjaw, Old Mag's shop: sell, buy and upgrade
 
-Pick a pilot on the title screen, or swap for free at the Pawnjaw. The other five planets and the elf come next, one at a time.
+Pick a pilot on the title screen, or swap for free at the Pawnjaw. Five planets and the elf come next, one at a time.
 
 ## Controls
 
@@ -26,7 +26,7 @@ Pick a pilot on the title screen, or swap for free at the Pawnjaw. The other fiv
 | Dock | E | DOCK |
 | Sound | M | ON / OFF |
 
-To leave a planet, climb through the clouds. If the picture looks wrong, use FIX PICTURE on the title screen.
+To leave FFL1, climb through the clouds. If the picture looks wrong, use FIX PICTURE on the title screen.
 
 ## Changing it
 

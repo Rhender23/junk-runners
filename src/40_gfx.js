@@ -20,7 +20,7 @@ function progReady(name){
   o.u={};const n=gl.getProgramParameter(o.p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(o.p,i),k=a.name.replace('[0]','');o.u[k]={l:gl.getUniformLocation(o.p,a.name),t:a.type}}
   return true;
 }
-const BASE=[['shade',VS_FULL,FS_RUST_SHADE],['space',VS_FULL,FS_SPACE],['model',VS_MODEL,FS_MODEL],['part',VS_PART,FS_PART],['post',VS_FULL,FS_POST]];
+const BASE=[['shade',VS_FULL,FS_SHADE],['space',VS_FULL,FS_SPACE],['model',VS_MODEL,FS_MODEL],['part',VS_PART,FS_PART],['post',VS_FULL,FS_POST]];
 const METHOD_PROGS=[[['traceA',VS_FULL,FS_TRACE(false)]],[['traceB',VS_FULL,FS_TRACE(true)]],[['pground',VS_PLAIN_GROUND,FS_PLAIN_GROUND],['pshape',VS_PLAIN_SHAPE,FS_PLAIN_SHAPE]]];
 function use(name,set){
   const gl=X.gl,o=X.prog[name];gl.useProgram(o.p);X.cur=o;if(set)uni(set);return o;
@@ -87,7 +87,7 @@ function plainInstances(W,cam){
 // ---- one picture of the world into target t. cam: {p,r,u,f,tan}
 function camUni(cam,time,danger){return{uCam:cam.p,uR:cam.r,uU:cam.u,uF:cam.f,uTan:cam.tan,uTime:time,uDanger:danger}}
 const dirOf=(az,el)=>[sin(az)*cos(el),sin(el),cos(az)*cos(el)];
-const SUN=dirOf(RUSTMAW.sunAz,RUSTMAW.sunEl),GIANT=dirOf(RUSTMAW.giantAz,RUSTMAW.giantEl);
+const SUN=dirOf(MOON.sunAz,MOON.sunEl),GIANT=dirOf(MOON.giantAz,MOON.giantEl);
 function full(){const gl=X.gl;gl.bindVertexArray(X.vao0);gl.drawArrays(gl.TRIANGLES,0,3)}
 function drawWorld(t,W,cam,method,time,danger,cloud,pulse){
   const gl=X.gl,cu=camUni(cam,time,danger);gl.viewport(0,0,t.w,t.h);gl.bindFramebuffer(gl.FRAMEBUFFER,t.fg);gl.disable(gl.BLEND);
@@ -120,7 +120,7 @@ function drawParts(t,cam,time,count){
 }
 function drawPost(t,time,flash,fx){const gl=X.gl;gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);use('post');uni({uC:0,uFlash:flash,uFx:fx,uTime:time});tex(0,t.col);full()}
 // ---- startup test: a small fixed view, compared with a stored reference
-function testCam(){const c=trenchAt(RUSTMAW.trenches[0],2600),h=.35,p=-.1;return{p:[c[0],78,2600],f:[sin(h)*cos(p),sin(p),cos(h)*cos(p)],r:[cos(h),0,-sin(h)],u:[-sin(h)*sin(p),cos(p),-cos(h)*sin(p)],tan:[1.2,.75]}}
+function testCam(){const c=trenchAt(MOON.trenches[0],2600),h=.35,p=-.1;return{p:[c[0],78,2600],f:[sin(h)*cos(p),sin(p),cos(h)*cos(p)],r:[cos(h),0,-sin(h)],u:[-sin(h)*sin(p),cos(p),-cos(h)*sin(p)],tan:[1.2,.75]}}
 function testPixels(W,m,w=64,h=40){const gl=X.gl,t=mkTargets(w,h);drawWorld(t,W,testCam(),m,0,0,0,0);const px=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);const e=gl.getError();freeTargets(t);if(e)throw new Error('Drawing method '+METHODS[m]+' gave graphics error '+e);return px}
 function digest(px){let s='';for(let y=0;y<5;y++)for(let x=0;x<8;x++){const a=[0,0,0];for(let j=0;j<8;j++)for(let i=0;i<8;i++)for(let k=0;k<3;k++)a[k]+=px[((y*8+j)*64+x*8+i)*4+k];for(const v of a)s+=round(v/64/17).toString(16)}return s}
 function matches(d){if(REF.length!==d.length)return true;let s=0,w=0;for(let i=0;i<d.length;i++){const e=abs(parseInt(d[i],16)-parseInt(REF[i],16));s+=e;w=max(w,e)}X.log+=' diff '+(s/d.length).toFixed(2)+'/'+w;return s/d.length<1.1&&w<8}

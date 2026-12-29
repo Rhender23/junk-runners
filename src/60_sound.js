@@ -31,6 +31,7 @@ const SFX={
   burst(k=1){for(let i=0;i<4;i++)hiss('bandpass',1800+random()*2600,900,.05,.32*k,i*.035+random()*.02);tone('sine',150,45,.16,.35*k);hiss('highpass',4200,2200,.3,.08*k,.06)},
   kettle(){tone('triangle',900,2300,.45,.09);tone('sine',1350,2320,.6,.05,.1);hiss('highpass',2500,6500,.5,.14)},
   gun(){hiss('lowpass',2600,300,.09,.34);tone('square',170,50,.07,.16)},
+  pop(){hiss('lowpass',1900,300,.09,.22);tone('square',150,60,.07,.10)},
   boom(k=1){hiss('lowpass',900*k,50,.9*k,.75*min(1,k));tone('sine',95,24,.7*k,.6);hiss('bandpass',2600,500,.3,.16,.03)},
   hit(){hiss('bandpass',1500,300,.16,.5);tone('triangle',330,90,.22,.32);tone('square',517,180,.12,.08)},
   clank(){tone('triangle',620+random()*500,240,.12,.10);hiss('bandpass',3800,1800,.05,.08)},
