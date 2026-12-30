@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Junk Runner</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0716;overflow:hidden;color:#f6ead7;font-family:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#view{image-rendering:pixelated}
+#hud{pointer-events:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.pads{position:fixed;inset:0;pointer-events:none;display:none}
+body:not(.play) .pads{display:none!important}
+.pads button{position:absolute;pointer-events:auto;touch-action:none;width:78px;height:78px;border-radius:50%;background:#1a1028b8;border:3px solid #ff8a3c;font-weight:800;font-size:15px}
+.pads button.on{background:#ff8a3c;color:#1a1028}
+.pads button.hide{display:none}
+#bGuns{right:calc(18px + env(safe-area-inset-right));bottom:calc(98px + env(safe-area-inset-bottom));width:96px;height:96px}
+#bBoost{left:calc(18px + env(safe-area-inset-left));bottom:calc(98px + env(safe-area-inset-bottom));width:96px;height:96px}
+#bMis{right:calc(122px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom))}
+#bDock{right:calc(30px + env(safe-area-inset-right));bottom:calc(206px + env(safe-area-inset-bottom));border-color:#6fe7d2}
+#bView{left:calc(30px + env(safe-area-inset-left));bottom:calc(206px + env(safe-area-inset-bottom));width:64px;height:64px;border-color:#c79bff}
+#mute{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(44px + env(safe-area-inset-top));padding:7px 12px;min-height:34px;background:#1a102899;border-radius:17px;font-weight:700;font-size:13px}
+body:not(.play) #mute{left:auto;right:16px;top:calc(14px + env(safe-area-inset-top));transform:none}
+.over{position:fixed;inset:0;z-index:5;display:flex;opacity:1;transition:opacity .7s;overflow:auto;touch-action:pan-y;padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.over.gone{opacity:0;pointer-events:none}
+.reduced .over{transition:none}
+#title{flex-direction:column;justify-content:space-between;align-items:center;background:linear-gradient(#0d071699,#0d071600 35%,#0d071600 50%,#0d0716d9)}
+h1{margin:0;font-size:clamp(56px,13vw,150px);line-height:.82;font-weight:900;font-style:italic;letter-spacing:-.03em;text-transform:uppercase;color:#ffcf3f;text-shadow:0 .035em 0 #e2471b,0 .07em 0 #7a1f2a;text-align:center;transform:rotate(-3deg);margin-top:5vh}
+.pick{display:flex;gap:10px;justify-content:center;align-items:flex-end;margin-bottom:12px}
+.pcard{width:clamp(70px,17vw,128px);background:#1a1028d9;border-radius:12px;padding:7px;text-align:center;font-weight:700;font-size:14px}
+.pcard canvas{position:static;width:100%;height:auto;border-radius:7px}
+.pcard.sel{box-shadow:0 0 0 4px #ff8a3c}
+.pcard.off{color:#a99bbd}
+.go{background:#ff6a2b;color:#1b0b10;font-weight:900;font-size:24px;padding:13px 38px;border-radius:12px;box-shadow:0 5px 0 #8c2c14}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8c2c14}
+.bot{text-align:center;width:100%}
+.keys{margin:14px auto 0;max-width:720px;font-size:15px;line-height:1.45;color:#ddd0ea}
+#dock,#dead{align-items:center;justify-content:center}
+#dock{justify-content:flex-start}
+.panel{background:#1a1028f2;border-radius:14px;padding:20px;width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y}
+.panel h2{margin:0;font-size:31px;font-style:italic;font-weight:900;color:#ffcf3f}
+.panel p{margin:6px 0 12px;line-height:1.4;font-size:16px;color:#ddd0ea}
+.purse{display:flex;flex-wrap:wrap;gap:5px 18px;font-weight:700;font-size:16px;margin:10px 0 12px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;padding:12px 4px;font-weight:800;font-size:16px;background:#2f2045;border-radius:8px}
+.tabs button.on{background:#6fe7d2;color:#12201f}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #3b2a55}
+.row b{font-size:17px}.row small{display:block;color:#c3b3d6;font-size:14px;line-height:1.35;margin-top:2px}
+.row button{flex:none;background:#ff8a3c;color:#1b0b10;font-weight:800;font-size:15px;border-radius:8px;padding:11px 14px;min-width:96px}
+.row button:disabled{background:#3b2a55;color:#a99bbd;cursor:default}
+.panel .go{margin-top:16px;width:100%}
+#dead .panel{text-align:center;width:min(400px,100%)}
+.big{font-size:58px;font-weight:900;color:#ffcf3f;line-height:1;font-variant-numeric:tabular-nums}
+@media(max-height:480px){h1{font-size:56px;margin-top:0}.keys{display:none}.pcard{width:78px}.panel{padding:14px}.pads button{width:62px;height:62px}#bGuns,#bBoost{width:78px;height:78px;bottom:70px}#bDock,#bView{bottom:158px}#bMis{bottom:62px;right:104px}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas><canvas id="hud"></canvas>
+<div class="pads" id="pads"><button id="bView">View</button><button id="bBoost">Boost</button><button id="bDock" class="hide">Dock</button><button id="bMis" class="hide">Missiles</button><button id="bGuns">Guns</button></div>
+<button id="mute" aria-pressed="false">Sound off</button>
+<div class="over" id="title"><h1>Junk<br>Runner</h1><div class="bot"><div class="pick" id="pick"></div><button class="go" id="start" disabled>Building the moon</button><div class="keys" id="keys"></div></div></div>
+<div class="over gone" id="dock"><div class="panel" id="dockp"></div></div>
+<div class="over gone" id="dead"><div class="panel" id="deadp"></div></div>
+<script>
+"use strict";
