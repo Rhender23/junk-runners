@@ -12,7 +12,7 @@ class Build{
     const m=[(A[0]+B[0])/2,(A[1]+B[1])/2,(z0+z1)/2];
     return this.quad(a[0],a[1],a[2],a[3],c[0],e,m).quad(b[0],b[1],b[2],b[3],c[1],e,m).quad(a[0],a[3],b[3],b[0],c[2],e,m).quad(a[1],a[2],b[2],b[1],c[3],e,m).quad(a[3],a[2],b[2],b[3],c[4],e,m).quad(a[0],a[1],b[1],b[0],c[5],e,m)}
   box(x,y,z,w,h,d,col,e){return this.loft(z-d/2,[x,y,w,h],z+d/2,[x,y,w,h],col,e)}
-  tube(p,q,r0,r1,n,col,e=0,cap=col,ce=e){
+  tube(p,q,r0,r1,n,col,e=0,cap=Array.isArray(col)&&col[0]>1?col[0]:col,ce=e){
     const A=V(...p),B=V(...q),d=norm(V(B.x-A.x,B.y-A.y,B.z-A.z)),s=norm(cross(d,Math.abs(d.y)>.9?V(1,0,0):V(0,1,0))),t=cross(s,d);
     const at=(C,r,i)=>{const a=(i+.5)/n*TAU,c=Math.cos(a)*r,k=Math.sin(a)*r;return[C.x+s.x*c+t.x*k,C.y+s.y*c+t.y*k,C.z+s.z*c+t.z*k]},m=[(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2];
     for(let i=0;i<n;i++){this.quad(at(A,r0,i),at(A,r0,i+1),at(B,r1,i+1),at(B,r1,i),Array.isArray(col)&&col[0]>1?col[i%col.length]:col,e,m);if(r0>0)this.tri(p,at(A,r0,i),at(A,r0,i+1),cap,ce,m);if(r1>0)this.tri(q,at(B,r1,i),at(B,r1,i+1),cap,ce,m)}
@@ -33,58 +33,11 @@ class Build{
 }
 const srand=s=>()=>{s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0;return((s^s>>>13)>>>0)/4294967296};
 const M={};
-function lionShip(){
-  // reddish-orange body with panels off other ships; -z is the front
-  const O=0xe2531f,O2=0xc23f18,CR=0xf0dfb8,TL=0x2f8f8b,ST=0x8d93a3,DK=0x2b2636,CH=0xd9dde8,YL=0xffc41f,BL=0x1b1722,b=new Build();
-  b.loft(-5.4,[0,.1,2.5,1.7],-.8,[0,.2,3.2,2.1],[DK,O,O,O2,O,DK]);            // long hood
-  b.loft(-.8,[0,.2,3.2,2.1],3.4,[0,.25,3.5,2.2],[O,O,TL,O,O2,DK]);             // cabin, one teal side
-  b.loft(3.4,[0,.25,3.5,2.2],6.4,[0,.35,2,1.5],[O,DK,CR,O2,CR,DK]);            // cream tail piece
-  b.box(1.45,1.28,2.5,.8,.12,1.5,CR).box(-1,1.3,3,.9,.12,1,TL).box(1.72,.3,1.6,.12,1,1.5,ST);
-  // open engine sticking out of the hood
-  b.box(0,1.45,-2.9,1.5,.9,2.5,ST).box(0,2.02,-2.9,.9,.4,2.7,CH).loft(-4.1,[0,2.42,1.3,.5],-2.6,[0,2.32,1,.34],[BL,O2,O2,O2,O2,O2]);
-  for(const s of[-1,1])for(let i=0;i<4;i++)b.tube([s*.7,1.45,-3.9+i*.68],[s*1.75,2.25,-3.55+i*.68],.2,.26,6,CH,0,BL);
-  // raked windscreen, seat and roll hoop
-  b.loft(-.7,[0,1.35,2.7,.3],.35,[0,1.75,2.3,1.15],[0x7fd6e8,DK,0x4aa9c4,0x4aa9c4,0x9be6f2,DK]);b.box(0,1.45,2.5,1.9,1.1,.5,DK);b.tube([-1,1.3,2.9],[-.75,3,2.9],.13,.13,5,CH).tube([1,1.3,2.9],[.75,3,2.9],.13,.13,5,CH).tube([-.75,3,2.9],[.75,3,2.9],.13,.13,5,CH);
-  // flames down the left of the nose
-  const side=(z)=>-1.25-(z+5.4)/4.6*.35-.03;
-  for(const[y,l,h,c]of[[.75,3.6,.42,YL],[.25,4.7,.5,YL],[-.3,3.4,.45,YL],[.27,3,.26,0xfff0b0],[.74,2.1,.2,0xfff0b0]]){const o=c===YL?0:-.03;b.tri([side(-5.35)+o,y-h/2,-5.35],[side(-5.35)+o,y+h/2,-5.35],[side(-5.35+l)+o,y+.18,-5.35+l],c,.25,[0,0,-3])}
-  for(const[x,l]of[[-1.05,3.4],[-.62,2.3],[-.2,1.2]])b.tri([x-.2,1,-5.35],[x+.2,1,-5.35],[x-.1,1.22,-5.35+l],YL,.25,[0,-1,-3]);
-  // caution tape across the right of the nose
-  for(let i=0;i<9;i++){const z=-5.2+i*.46,x=t=>1.28+(t+5.4)/4.6*.35;const c=i%2?BL:YL;b.quad([x(z),-.62,z],[x(z+.46),-.62,z+.46],[x(z+.9),.82,z+.9],[x(z+.44),.82,z+.44],c,c===YL?.2:0,[0,0,-3])}
-  for(let i=0;i<5;i++){const z=-5.2+i*.5;b.quad([.7,1.01+i*.03,z],[.7,1.01+i*.03+.04,z+.5],[1.3,1.05+i*.03+.04,z+.9],[1.25,1.05+i*.03,z+.4],i%2?BL:YL,.15,[0,-1,-3])}
-  // two engines that never matched
-  b.tube([-2.75,.1,.4],[-2.75,.1,5.6],1.25,1.4,9,[TL,TL,CR],0,BL).tube([-2.75,.1,-.5],[-2.75,.1,.5],.75,1.32,9,ST,0,BL).tube([-2.75,.1,5.6],[-2.75,.1,6.9],1.45,1.05,9,DK,0,0xffb347,1);
-  b.tube([2.65,.1,-.2],[2.65,.1,5],1.05,1.12,7,[O,O2,O],0,BL).tube([2.65,.1,1],[2.65,.1,1.6],1.25,1.25,7,YL).tube([2.65,.1,5],[2.65,.1,6.7],1.2,.85,7,ST,0,0xffb347,1).tube([2.65,1.35,1.4],[2.65,1.35,4.2],.3,.3,6,CR);
-  for(const s of[-1,1])b.box(s*1.95,.1,2.4,1.2,.5,2.6,DK);
-  for(const s of[-1,1])for(const y of[-.95,-.62])b.tube([s*1.75,y,-1.6],[s*1.95,y-.05,5.4],.17,.2,6,CH,0,BL);  // side pipes
-  // big tail wings, off two different ships
-  b.plate([-3.1,1,2.6],[-3.1,1,6.2],[-7.4,4.7,8.2],[-7.7,4.9,6],.28,CR,O2);b.plate([-5.4,2.98,5],[-5.6,3.15,7.1],[-7.4,4.72,8.25],[-7.72,4.95,6],.36,O,O2);b.box(-7.6,4.8,7.1,.4,1.5,2.9,TL);
-  b.plate([2.9,.9,2.2],[2.9,.9,6],[5,6.3,7],[5,6.3,4.1],.32,TL,DK);b.plate([4.2,4.3,3.4],[4.2,4.3,6.7],[5,6.32,7.05],[5,6.32,4.05],.42,YL,BL);b.plate([3.3,.2,2.6],[3.3,.2,5.6],[6.9,-.7,6.4],[6.9,-.7,4.6],.26,O2,DK);
-  b.plate([-3.6,-.3,3.6],[-3.6,-.3,5.6],[-5.7,-1.2,6.2],[-5.7,-1.2,5],.24,ST,DK);
-  // cannon mounts
-  for(const s of[-1,1])b.box(s*1.95,-.35,-2.8,1.1,.45,1,DK).box(s*2.35,-.35,-2.8,.75,.75,1.9,ST);
-  // the lion jaw: upper half is fixed, with a snout, nose and teeth
-  b.loft(-7.7,[0,.72,2.3,1],-5.3,[0,.75,3,1.7],[0xf0b040,O2,0xe89c2c,0xd9861f,0xf2b545,0x7a2430]);
-  b.loft(-8.02,[0,1.12,1.15,.46],-7.3,[0,1.2,1.3,.46],BL);
-  for(const s of[-1,1]){b.loft(-8.05,[s*.62,.5,1.08,.78],-6.7,[s*.72,.5,1.25,.8],CR);b.tube([s*.8,.15,-7.55],[s*.8,-.85,-7.7],.24,.02,5,0xfffbe8,.25);for(let i=0;i<4;i++)b.tube([s*(1.1+i*.08),.05,-7+i*.45],[s*(1.1+i*.08),-.38,-7+i*.45],.14,.01,4,0xfffbe8,.2)}
-  for(const x of[-.3,0,.3])b.tube([x,.14,-7.8],[x,-.18,-7.8],.12,.01,4,0xfffbe8,.2);
-  for(let i=0;i<13;i++){const a=-.55+i/12*4.24,c=Math.cos(a),s=Math.sin(a);b.tube([c*1.2,.45+s*.9,-5.7],[c*2.55,.55+s*1.75,-4.7],.5,.03,4,i%2?0x9c3a14:0xc9581b)}for(const s of[-1,1])b.tube([s*1.05,1.5,-5.75],[s*1.35,2.15,-5.5],.42,.22,6,0xd9861f) // metal mane
-  return b;
-}
-function lowerJaw(){ // hinged at its origin
-  const b=new Build();b.loft(-2.2,[0,-.35,1.9,.5],0,[0,-.4,2.8,.7],[0xe89c2c,0x2b2636,0xd9861f,0xc87518,0x7a2430,0xb0611a]);b.loft(-1.9,[0,-.06,1,.1],-.3,[0,-.02,1.4,.12],0xe35d6a);
-  for(const s of[-1,1]){b.tube([s*.72,-.12,-1.98],[s*.7,.62,-2.08],.2,.02,5,0xfffbe8,.25);for(let i=0;i<4;i++)b.tube([s*(.98+i*.08),-.08,-1.55+i*.4],[s*(.96+i*.08),.28,-1.55+i*.4],.13,.01,4,0xfffbe8,.2)}
-  b.tube([0,-.5,-1.9],[0,-1.35,-2.1],.5,.05,5,0x9c3a14);return b;
-}
 function models(){
   const one=(k,f)=>{const b=new Build();f(b);M[k]=mesh(b)};
-  M.ship=mesh(lionShip());M.jaw=mesh(lowerJaw());
-  one('driver',b=>{for(let i=0;i<14;i++){const a=i/14*TAU;b.tube([Math.cos(a)*.35,1.95+Math.sin(a)*.35,1.35],[Math.cos(a)*1.0,1.95+Math.sin(a)*.95,1.75],.3,.02,4,i%2?0x8c3b12:0xb5591a)}b.ball(0,1.95,1.1,.52,1,0xeeb04a);b.box(0,2.12,.72,.95,.28,.3,0x3a3344).box(0,2.12,.55,.75,.18,.1,0x8ff0ff,.6)});
-  one('guns',b=>{for(const s of[-1,1])b.tube([s*2.35,-.35,-3.6],[s*2.35,-.35,-5.4],.2,.17,6,0x4c4a5c).tube([s*2.35,-.35,-5.4],[s*2.35,-.35,-5.9],.27,.27,6,0x1b1722)});
-  one('gunsLong',b=>{for(const s of[-1,1])b.tube([s*2.35,-.35,-3.6],[s*2.35,-.35,-7.6],.23,.18,6,0x6b6980).tube([s*2.35,-.35,-7.6],[s*2.35,-.35,-8.6],.34,.3,6,0xffc41f).tube([s*2.35,-.35,-4.4],[s*2.35,-.35,-5.2],.34,.34,6,0x1b1722)});
-  one('armor',b=>{for(const s of[-1,1])b.box(s*1.95,.75,.6,.22,1,2.6,0xb8bfd0).box(s*1.95,.75,.6,.3,.25,2.2,0x5c6276);b.box(0,-.98,-1.6,2.6,.2,5,0xb8bfd0).box(0,1.45,4.3,1.6,.25,1.7,0xb8bfd0)});
-  one('racks',b=>{for(const s of[-1,1])b.box(s*3.7,-1,1.6,1.1,.8,2.4,0x4c4a5c).box(s*3.45,-.85,.35,.3,.3,.2,0xff4d3d,.6).box(s*3.95,-.85,.35,.3,.3,.2,0xff4d3d,.6).box(s*3.45,-1.2,.35,.3,.3,.2,0xff4d3d,.6).box(s*3.95,-1.2,.35,.3,.3,.2,0xff4d3d,.6)});
+  ships(one);life(one);
   one('plume',b=>b.tube([0,0,0],[0,0,1],.8,.02,7,0xff9a2e,1).tube([0,0,0],[0,0,.55],.5,.01,6,0xfff3bf,1));
+  one('plumeW',b=>b.tube([0,0,0],[0,0,1],.8,.02,7,0xffffff,1).tube([0,0,0],[0,0,.55],.5,.01,6,0xffffff,1));
   one('drone',b=>{b.ball(0,0,0,[.9,.6,1],1,0xf0dfb8).tube([0,-.2,-.6],[0,-.2,-1.9],.16,.13,5,0x4c4a5c).box(0,.15,-.85,.7,.25,.3,0x6fe7d2,1);for(const s of[-1,1])b.tube([s*.8,.2,-.4],[s*.8,.2,.5],.42,.36,6,0xe2531f,0,0x6fe7d2,.8)});
   one('turret',b=>b.loft(-2.4,[0,1.8,3.4,2.2],2.6,[0,2,4.4,2.8],[0x4c4a5c,0x3a3648,0x6a6480,0x6a6480,0x8d86a6,0x3a3648]).tube([-1,1.9,-2.4],[-1,1.9,-7],.45,.35,6,0x2b2636,0,0xff4d6a,1).tube([1,1.9,-2.4],[1,1.9,-7],.45,.35,6,0x2b2636,0,0xff4d6a,1).box(0,3.6,-.6,1.4,.7,1.4,0xff4d6a,1));
   one('fighter',b=>{b.loft(-4.6,[0,0,.5,.3],1.6,[0,.2,2.2,1.4],0xdcd6ea).loft(1.6,[0,.2,2.2,1.4],3,[0,.2,1.3,.9],[0x443c58,0xff4d6a,0x443c58,0x443c58,0x443c58,0x443c58]).box(0,.75,-.9,.9,.4,1.4,0xff4d6a,.9);for(const s of[-1,1]){b.plate([s*.9,.1,-1.4],[s*.9,.1,2],[s*3.6,1.9,2.9],[s*3.5,1.9,1],.22,0x443c58);b.plate([s*.9,.1,-.6],[s*.9,.1,2],[s*3.6,-1.7,2.9],[s*3.5,-1.7,1],.22,0x7c4d9e)}b.tube([0,.2,3],[0,.2,3.4],.45,.3,6,0xff4d6a,1)});

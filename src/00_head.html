@@ -25,6 +25,7 @@ body:not(.play) .pads{display:none!important}
 #bView{left:calc(30px + env(safe-area-inset-left));bottom:calc(206px + env(safe-area-inset-bottom));width:64px;height:64px;border-color:#c79bff}
 #mute{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(44px + env(safe-area-inset-top));padding:7px 12px;min-height:34px;background:#1a102899;border-radius:17px;font-weight:700;font-size:13px}
 body:not(.play) #mute{left:auto;right:16px;top:calc(14px + env(safe-area-inset-top));transform:none}
+body:has(#dead:not(.gone)) #mute{right:auto;left:50%;top:calc(44px + env(safe-area-inset-top));transform:translateX(-50%)}
 .over{position:fixed;inset:0;z-index:5;display:flex;opacity:1;transition:opacity .7s;overflow:auto;touch-action:pan-y;padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 .over.gone{opacity:0;pointer-events:none}
 .reduced .over{transition:none}
@@ -34,7 +35,9 @@ h1{margin:0;font-size:clamp(56px,13vw,150px);line-height:.82;font-weight:900;fon
 .pcard{width:clamp(70px,17vw,128px);background:#1a1028d9;border-radius:12px;padding:7px;text-align:center;font-weight:700;font-size:14px}
 .pcard canvas{position:static;width:100%;height:auto;border-radius:7px}
 .pcard.sel{box-shadow:0 0 0 4px #ff8a3c}
-.pcard.off{color:#a99bbd}
+.pcard{line-height:1.2}#about{font-weight:700;font-size:16px;margin:0 0 12px;min-height:1.3em}
+.acts{display:flex;gap:6px;flex:none}.acts button{min-width:88px;padding:11px 9px}
+.alt{margin-top:12px;padding:12px;width:100%;font-weight:700;color:#ddd0ea;background:#2f2045;border-radius:10px}
 .go{background:#ff6a2b;color:#1b0b10;font-weight:900;font-size:24px;padding:13px 38px;border-radius:12px;box-shadow:0 5px 0 #8c2c14}
 .go:active{transform:translateY(4px);box-shadow:0 1px 0 #8c2c14}
 .bot{text-align:center;width:100%}
@@ -55,14 +58,15 @@ h1{margin:0;font-size:clamp(56px,13vw,150px);line-height:.82;font-weight:900;fon
 .panel .go{margin-top:16px;width:100%}
 #dead .panel{text-align:center;width:min(400px,100%)}
 .big{font-size:58px;font-weight:900;color:#ffcf3f;line-height:1;font-variant-numeric:tabular-nums}
-@media(max-height:480px){h1{font-size:56px;margin-top:0}.keys{display:none}.pcard{width:78px}.panel{padding:14px}.pads button{width:62px;height:62px}#bGuns,#bBoost{width:78px;height:78px;bottom:70px}#bDock,#bView{bottom:158px}#bMis{bottom:62px;right:104px}}
+@media(max-width:430px){.acts{flex-direction:column}}
+@media(max-height:480px){#about{margin-bottom:6px}h1{font-size:56px;margin-top:0}.keys{display:none}.pcard{width:78px}.panel{padding:14px}.pads button{width:62px;height:62px}#bGuns,#bBoost{width:78px;height:78px;bottom:70px}#bDock,#bView{bottom:158px}#bMis{bottom:62px;right:104px}}
 </style>
 </head>
 <body>
 <canvas id="view"></canvas><canvas id="hud"></canvas>
 <div class="pads" id="pads"><button id="bView">View</button><button id="bBoost">Boost</button><button id="bDock" class="hide">Dock</button><button id="bMis" class="hide">Missiles</button><button id="bGuns">Guns</button></div>
 <button id="mute" aria-pressed="false">Sound off</button>
-<div class="over" id="title"><h1>Junk<br>Runner</h1><div class="bot"><div class="pick" id="pick"></div><button class="go" id="start" disabled>Building the moon</button><div class="keys" id="keys"></div></div></div>
+<div class="over" id="title"><h1>Junk<br>Runner</h1><div class="bot"><div class="pick" id="pick"></div><div id="about"></div><button class="go" id="start" disabled>Building the moon</button><div class="keys" id="keys"></div></div></div>
 <div class="over gone" id="dock"><div class="panel" id="dockp"></div></div>
 <div class="over gone" id="dead"><div class="panel" id="deadp"></div></div>
 <script>

@@ -4,7 +4,7 @@ const damp=(a,b,k,dt)=>b+(a-b)*Math.exp(-k*dt);
 const TAU=Math.PI*2,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
 // shortest offset on the repeating map, and shortest angle
-const wd=d=>{d=(d+W/2)%W;if(d<0)d+=W;return d-W/2};
+const wd=d=>{d=(d+WR/2)%WR;if(d<0)d+=WR;return d-WR/2};
 const wa=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI};
 const mod=(a,n)=>((a%n)+n)%n;
 const V=(x=0,y=0,z=0)=>({x,y,z});

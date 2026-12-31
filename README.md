@@ -1,6 +1,6 @@
 # Junk Runner
 
-A 3D arcade flight game in one offline file. Fly for scrap over FFL1, an industrial moon that lives off the debris of a broken world, sell it at the station, and bolt better parts onto your ship.
+A 3D arcade flight game in one offline file. Pick a pilot, fly for scrap, trade between two stations and bolt better parts onto your ship.
 
 Open `JunkRunner.html` in a modern browser, or play it at https://rhender23.github.io/junk-runners/.
 
@@ -10,4 +10,6 @@ Open `JunkRunner.html` in a modern browser, or play it at https://rhender23.gith
 
 The source is in `src`. `sh build.sh` joins it into the finished page.
 
-First stage: FFL1, its station and the lion man. Three more worlds, a second station and three more pilots are still to come.
+**Pilots:** the lion man's hot rod, the elf princess's glass yacht, the panda bear's flying noodle cart and the hawk man's racer, whose wings fold when it boosts.
+
+**Worlds:** FFL1, an industrial moon; a safari planet full of animals; a desert planet with a buried city and sandstorms; and a castle coast. Climb high to leave one, then fly to the next. The second station, Crossroads, floats in between.
