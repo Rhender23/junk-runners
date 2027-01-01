@@ -95,27 +95,28 @@ function bind(){
   addEventListener('resize',()=>{resize();padsUp()});
 }
 // ---------- loop
-let last=0,acc=0,slow=0,fast=0,rest=4,dockOn=null;
+let frames=0,last=0,acc=0,slow=0,fast=0,rest=4,dockOn=null;
 function frameTick(now){
   requestAnimationFrame(frameTick);const raw=(now-last)/1000;last=now;if(raw<=0)return;const dt=Math.min(raw,.07);
   // drop internal resolution when frames run long, and try again later
-  if(raw>.0225){slow+=raw;fast=0}else{fast+=raw;slow=Math.max(0,slow-raw*2)}if(slow>.7&&Gfx.scale>.5){Gfx.scale=Math.max(.5,Gfx.scale-.1);slow=0;rest*=1.6;fast=0}else if(fast>rest&&Gfx.scale<1){Gfx.scale=Math.min(1,Gfx.scale+.1);fast=0}
+  if(raw>.0225){slow+=raw;fast=0}else{fast+=raw;slow=Math.max(0,slow-raw*2)}const lo=Soft.on?.3:.5;if(slow>.7&&Gfx.scale>lo){Gfx.scale=Math.max(lo,Gfx.scale-.1);slow=0;rest*=1.6;fast=0}else if(fast>rest&&Gfx.scale<1){Gfx.scale=Math.min(1,Gfx.scale+.1);fast=0}
   input();acc+=dt;while(acc>=STEP){step(STEP);acc-=STEP}
   render(dt,now);
 }
 function render(dt,now){
+  if(!Soft.on&&frames<4&&++frames>1&&gl.getError()&&!gl.isContextLost())return goSoft();
   camera(dt);scene();const d=P.mode==='dead'?clamp((P.deadT-1)*.4,0,.45):0;present(now/1000,[G.flash,P.boosting&&!G.low&&G.cam?1:0,d,G.veil]);drawHud();Snd.engine(P.speed,P.boosting,P.mode==='docked'||P.mode==='dead'||G.mode==='title');
   const s=P.mode==='fly'&&G.mode==='play'&&stn()&&G.sd<430;if(s!==dockOn){dockOn=s;$('bDock').classList.toggle('hide',!s)}
 }
 function boot(){
-  document.documentElement.classList.toggle('reduced',G.low);matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{G.low=e.matches;document.documentElement.classList.toggle('reduced',G.low)});
+  document.documentElement.classList.toggle('reduced',G.low);const mq=matchMedia('(prefers-reduced-motion: reduce)'),mc=e=>{G.low=e.matches;document.documentElement.classList.toggle('reduced',G.low)};mq.addEventListener?mq.addEventListener('change',mc):mq.addListener&&mq.addListener(mc);
   $('pick').innerHTML=PILOTS.map(p=>`<button class="pcard" id="k-${p.id}" data-p="${p.id}"><canvas width="200" height="200" id="c-${p.id}"></canvas>${p.name}</button>`).join('');
   for(const p of PILOTS)new Portrait(p.id).draw($('c-'+p.id).getContext('2d'),0,0,200,true);$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)choose(b.dataset.p)});
   $('keys').innerHTML=matchMedia('(pointer:coarse)').matches?'Drag to steer, double-tap to roll. Hold Boost and Guns together.':'Steer with the mouse. Click to roll, hold left to boost, hold right to fire.<br>Space or 1 2 3 change the view. E docks, Q fires missiles, W and S set the throttle, M is sound.';
-  if(!gl){$('start').textContent='This browser has no WebGL 2';return}
+  if(!gl&&!Soft.start()){$('start').textContent='This browser can’t draw the game';return}
   setHull();P.hull=P.maxHull;$('bMis').classList.toggle('hide',!G.up.missiles);resize();bind();
-  view.addEventListener('webglcontextlost',e=>{e.preventDefault();save();const n=store.get('lost',0)+1;store.set('lost',n);if(n<3)setTimeout(()=>location.reload(),600);else{store.set('lost',0);$('title').classList.remove('gone');$('title').style.display='';$('start').disabled=true;$('start').textContent='Graphics stopped. Reload to try again'}});
-  if(store.get('lost',0))Gfx.scale=.5;setTimeout(()=>store.set('lost',0),60000);try{glInit();models()}catch(e){console.error(e);$('start').textContent='Graphics failed to start';return}
+  view.addEventListener('webglcontextlost',e=>{e.preventDefault();save();const n=store.get('lost',0)+1;store.set('lost',n>1?0:n);setTimeout(n>1?goSoft:()=>location.reload(),600)});
+  if(store.get('lost',0))Gfx.scale=.5;setTimeout(()=>store.set('lost',0),60000);try{if(!Soft.on)glInit();models()}catch(e){console.error(e);if(!Soft.on)goSoft();return}
   Zones.onready=k=>{if(k!=='ffl1')return;enterZone('ffl1');Cam.yaw=P.yaw;P.p=V(Z.TX[1],70,1480);$('start').disabled=false;$('start').textContent='Start';last=performance.now();requestAnimationFrame(frameTick)};
   choose(face.id,true);for(const k of['ffl1','safari','desert','coast'])wantZone(k);
 }

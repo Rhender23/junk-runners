@@ -184,3 +184,6 @@ void main(){
   if(uFx.w>0.){float a=atan(d.y,d.x),k=sin(a*31.)*sin(a*17.+2.);c=mix(c,uVeil*(1.+.25*k*smoothstep(.05,.5,length(d))),clamp(uFx.w*1.25-.25*(1.-length(d)*1.6)*(1.-uFx.w),0.,1.));}
   c=pow(clamp(c,0.,1.),vec3(.88));
   const float L=18.;c=floor(c*L+bayer(ivec2(gl_FragCoord.xy)))/L;o=vec4(c,1.);}`;
+
+// the finished small picture, blown up to the page
+const FS_COPY=HEADER+`uniform sampler2D uTex;uniform vec2 uRes;out vec4 o;void main(){o=vec4(textureLod(uTex,gl_FragCoord.xy/uRes,0.).rgb,1.);}`;

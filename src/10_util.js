@@ -23,3 +23,6 @@ function basis(yaw,pitch,bank){
 const lookBasis=f=>{f=norm(f);let r=cross(f,Math.abs(f.y)>.98?V(0,0,-1):V(0,1,0));r=norm(r);return{f,r,u:cross(r,f)}};
 const at=(p,b,x,y,z)=>V(p.x+b.r.x*x+b.u.x*y-b.f.x*z,p.y+b.r.y*x+b.u.y*y-b.f.y*z,p.z+b.r.z*x+b.u.z*y-b.f.z*z);
 const store={get(k,d){try{const v=localStorage.getItem('junkrunner.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('junkrunner.'+k,JSON.stringify(v))}catch(e){}}};
+
+// older browsers: rounded corners for canvas paths
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.max(0,Math.min(r||0,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};

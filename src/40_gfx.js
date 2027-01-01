@@ -1,5 +1,7 @@
 const view=document.getElementById('view'),hud=document.getElementById('hud');
-const gl=view.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
+// ask for WebGL 2 a few ways, plainest last; some browsers turn down the first
+const goSoft=()=>{location.hash='soft';location.reload()};
+const gl=(()=>{if(/soft/.test(location.hash))return null;for(const o of[{antialias:false,alpha:false,depth:false,powerPreference:'high-performance'},{antialias:false,alpha:false,depth:false},undefined])try{const g=view.getContext('webgl2',o);if(g&&!g.isContextLost())return g}catch(e){}return null})();
 const X=hud.getContext('2d');
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255];
 const INST=20,MAXI=420;
@@ -18,6 +20,7 @@ function texture(unit,ifmt,w,h,fmt,type,data,filter,wrapS=gl.REPEAT,wrapT=gl.REP
   return t;
 }
 function mesh(b){
+  if(Soft.on){const m={n:b.v.length/10,v:new Float32Array(b.v),inst:new Float32Array(INST*MAXI),k:0};Gfx.meshes.push(m);return m}
   const m={n:b.v.length/10,inst:new Float32Array(INST*MAXI),k:0,vao:gl.createVertexArray(),ib:gl.createBuffer()};
   gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b.v),gl.STATIC_DRAW);
   [[0,3,0],[1,3,12],[2,4,24]].forEach(([l,s,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,40,o)});
@@ -34,7 +37,7 @@ function put(m,p,b,sx,sy,sz,o){
 const rel=q=>{const c=Gfx.cam.p;return V(wd(q.x-c.x),q.y-c.y,wd(q.z-c.z))};
 function draw(m,q,b,s=1,o){const p=rel(q);if(p.x*p.x+p.y*p.y+p.z*p.z>(Gfx.far+80)**2)return;put(m,p,b,s,s,s,o)}
 function glInit(){
-  Gfx.world=program(VS_QUAD,FS_WORLD);Gfx.mesh=program(VS_MESH,FS_MESH);Gfx.post=program(VS_QUAD,FS_POST);Gfx.quad=gl.createVertexArray();
+  Gfx.world=program(VS_QUAD,FS_WORLD);Gfx.mesh=program(VS_MESH,FS_MESH);Gfx.post=program(VS_QUAD,FS_POST);Gfx.copy=program(VS_QUAD,FS_COPY);Gfx.quad=gl.createVertexArray();
   // the sky is painted once
   const SW=2048,SH=1024,t=texture(6,gl.RGBA8,SW,SH,gl.RGBA,gl.UNSIGNED_BYTE,null,gl.LINEAR,gl.REPEAT,gl.CLAMP_TO_EDGE);
   Gfx.sk=program(VS_QUAD,FS_SKY);Gfx.skF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,Gfx.skF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
@@ -47,12 +50,13 @@ const ENV={
   coast:{id:3,far:1050,mode:1,sky:[[.10,.38,.80],[.66,.88,.96],[1,1,1]],veil:[.80,.93,.98],amb0:[.30,.32,.42],amb1:[.44,.52,.64],sunC:[.92,.84,.66],hz:[[.68,.86,.93],[.40,.68,.90],[.25,.2,.1]],pal:[[.42,.66,.30],[.28,.54,.30],[.96,.86,.64],[.78,.68,.58],[.08,.55,.66]]},
   space:{id:0,far:1500,mode:0,space:1,sun:[.52,.5,.38],veil:[.2,.1,.3],amb0:[.27,.22,.36],amb1:[.36,.31,.46],sunC:[1,.88,.74],hz:[[.1,.05,.15],[.1,.05,.15],[0,0,0]],ruin:1}};
 function setEnv(kind){
-  const e=Gfx.env=ENV[kind],s=e.sun||Z.sun,l=Math.hypot(...s),k=Gfx.sk;Gfx.sun=s.map(a=>a/l);Gfx.far=e.far;
+  const e=Gfx.env=ENV[kind],s=e.sun||Z.sun,l=Math.hypot(...s),k=Gfx.sk;Gfx.sun=s.map(a=>a/l);Gfx.far=e.far;if(Soft.on)return Soft.env(e,Gfx.sun);
   if(Z.tex)Z.tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
   gl.bindFramebuffer(gl.FRAMEBUFFER,Gfx.skF);gl.viewport(0,0,2048,1024);gl.useProgram(k.p);gl.uniform2f(k.u.uRes,2048,1024);gl.uniform3fv(k.u.uSun,s);gl.uniform1i(k.u.uMode,e.mode);if(e.sky)[k.u.uA,k.u.uB,k.u.uC].forEach((u,i)=>gl.uniform3fv(u,e.sky[i]));
   gl.bindVertexArray(Gfx.quad);gl.disable(gl.DEPTH_TEST);gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function glZone(Z){
+  if(Soft.on)return;
   const T=Z.tex=[];T[0]=texture(0,gl.R16F,HN,HN,gl.RED,gl.FLOAT,Z.H,gl.LINEAR);T[1]=texture(1,gl.R8UI,HN,HN,gl.RED_INTEGER,gl.UNSIGNED_BYTE,Z.M,gl.NEAREST);
   T[2]=texture(2,gl.RGBA32F,CN,CN,gl.RGBA,gl.FLOAT,Z.cells,gl.NEAREST);T[3]=texture(3,gl.RGBA32F,1024,Z.rows,gl.RGBA,gl.FLOAT,Z.ent,gl.NEAREST);
   T[4]=texture(4,gl.R16F,2048,2048,gl.RED,gl.FLOAT,Z.S,gl.NEAREST);T[5]=texture(5,gl.R8,256,256,gl.RED,gl.UNSIGNED_BYTE,Z.glow,gl.LINEAR);
@@ -61,8 +65,8 @@ function glZone(Z){
 function rebind(){if(Z&&Z.tex)Z.tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)})}
 // hide or restore one box everywhere it is stored
 function boxShow(id,on){
-  Z.saved=Z.saved||{};gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,Z.tex[3]);
-  for(const e of Z.places[id]){const k=e*8;if(!on){Z.saved[e]=Z.ent.slice(k,k+8);Z.ent[k+1]=-900;Z.ent[k+5]=-901}else if(Z.saved[e])Z.ent.set(Z.saved[e],k);gl.texSubImage2D(gl.TEXTURE_2D,0,(e&511)*2,e>>9,2,1,gl.RGBA,gl.FLOAT,Z.ent.subarray(k,k+8))}
+  Z.saved=Z.saved||{};if(!Soft.on)gl.activeTexture(gl.TEXTURE3);if(!Soft.on)gl.bindTexture(gl.TEXTURE_2D,Z.tex[3]);
+  for(const e of Z.places[id]){const k=e*8;if(!on){Z.saved[e]=Z.ent.slice(k,k+8);Z.ent[k+1]=-900;Z.ent[k+5]=-901}else if(Z.saved[e])Z.ent.set(Z.saved[e],k);if(!Soft.on)gl.texSubImage2D(gl.TEXTURE_2D,0,(e&511)*2,e>>9,2,1,gl.RGBA,gl.FLOAT,Z.ent.subarray(k,k+8))}
 }
 function targets(w,h){
   if(Gfx.fb){gl.deleteFramebuffer(Gfx.fb);gl.deleteFramebuffer(Gfx.fb2);gl.deleteTexture(Gfx.ct);gl.deleteTexture(Gfx.ct2);gl.deleteRenderbuffer(Gfx.db)}
@@ -75,10 +79,11 @@ function targets(w,h){
 }
 function resize(){
   const w=innerWidth,h=innerHeight,k=Math.min(devicePixelRatio||1,1.5);
-  view.width=Math.round(w*Math.min(k,1.25));view.height=Math.round(h*Math.min(k,1.25));hud.width=Math.round(w*k);hud.height=Math.round(h*k);
+  if(!Soft.on){view.width=Math.round(w*Math.min(k,1.25));view.height=Math.round(h*Math.min(k,1.25))}hud.width=Math.round(w*k);hud.height=Math.round(h*k);
   Gfx.hk=k;Gfx.vw=w;Gfx.vh=h;Gfx.dirty=true;
 }
 function present(t,fx){
+  if(Soft.on)return Soft.present(t,fx);
   // about 340 lines, fewer when the frame rate drops
   const s=Gfx.scale,H=Math.round(340*s*(Gfx.vh>Gfx.vw?1.25:1)/4)*4,Wd=Math.max(64,Math.round(H*Gfx.vw/Gfx.vh/4)*4);
   if(Gfx.dirty||H!==Gfx.h||Wd!==Gfx.w){targets(Wd,H);Gfx.dirty=false}
@@ -99,7 +104,7 @@ function present(t,fx){
   }
   for(const m of Gfx.meshes)m.k=0;
   gl.disable(gl.DEPTH_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,Gfx.fb2);gl.useProgram(Gfx.post.p);gl.uniform1i(Gfx.post.u.uTex,7);gl.uniform2f(Gfx.post.u.uRes,Wd,H);gl.uniform4fv(Gfx.post.u.uFx,fx);gl.uniform3fv(Gfx.post.u.uVeil,Gfx.veilC||e.veil);gl.bindVertexArray(Gfx.quad);gl.drawArrays(gl.TRIANGLES,0,3);
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,Gfx.fb2);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);gl.blitFramebuffer(0,0,Wd,H,0,0,view.width,view.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,view.width,view.height);gl.useProgram(Gfx.copy.p);gl.uniform1i(Gfx.copy.u.uTex,8);gl.uniform2f(Gfx.copy.u.uRes,view.width,view.height);gl.drawArrays(gl.TRIANGLES,0,3);
 }
 // world point to css pixels; null when behind the camera
 function project(q){const c=Gfx.cam,p=rel(q),d=dot(c.f,p);if(d<.5||!Gfx.tan)return null;return{x:(dot(c.r,p)/d/Gfx.tan[0]*.5+.5)*Gfx.vw,y:(.5-dot(c.u,p)/d/Gfx.tan[1]*.5)*Gfx.vh,d}}

@@ -8,12 +8,12 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0d0716;overflow:hidden;color:#f6ead7;font-family:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 #view{image-rendering:pixelated}
 #hud{pointer-events:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
-.pads{position:fixed;inset:0;pointer-events:none;display:none}
+.pads{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;display:none}
 body:not(.play) .pads{display:none!important}
 .pads button{position:absolute;pointer-events:auto;touch-action:none;width:78px;height:78px;border-radius:50%;background:#1a1028b8;border:3px solid #ff8a3c;font-weight:800;font-size:15px}
 .pads button.on{background:#ff8a3c;color:#1a1028}
@@ -26,7 +26,7 @@ body:not(.play) .pads{display:none!important}
 #mute{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(44px + env(safe-area-inset-top));padding:7px 12px;min-height:34px;background:#1a102899;border-radius:17px;font-weight:700;font-size:13px}
 body:not(.play) #mute{left:auto;right:16px;top:calc(14px + env(safe-area-inset-top));transform:none}
 body:has(#dead:not(.gone)) #mute{right:auto;left:50%;top:calc(44px + env(safe-area-inset-top));transform:translateX(-50%)}
-.over{position:fixed;inset:0;z-index:5;display:flex;opacity:1;transition:opacity .7s;overflow:auto;touch-action:pan-y;padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.over{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;opacity:1;transition:opacity .7s;overflow:auto;touch-action:pan-y;padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 .over.gone{opacity:0;pointer-events:none}
 .reduced .over{transition:none}
 #title{flex-direction:column;justify-content:space-between;align-items:center;background:linear-gradient(#0d071699,#0d071600 35%,#0d071600 50%,#0d0716d9)}
