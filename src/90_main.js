@@ -61,16 +61,12 @@ function scene(){
   const S1=ship(),id=face.id;if(Z.space)opt.s=1;
   draw(M['ship_'+id],P.p,b,1,opt);if(!seat)draw(M['driver_'+id],P.p,b,1,opt);
   const hot=P.lock?{c:[2.4,.7,.5],e:.5}:{c:hex(G.up.cannons?S1.tip:S1.col)},mir={r:V(-b.r.x,-b.r.y,-b.r.z),u:b.u,f:b.f};
-  for(const s of[-1,1]){const B=s<0?mir:b,q=k=>at(P.p,b,s*k[0],k[1],k[2]);draw(G.up.cannons?M.barrelLong:M.barrel,q(S1.gun),b,1,hot);if(G.up.hull)draw(M.plate,q(S1.plate),B,1,opt);if(G.up.hull>1)draw(M.plate,q([S1.plate[0],S1.plate[1]-.9,S1.plate[2]+1.2]),B,1,opt);if(G.up.missiles)draw(M.rack,q(S1.rack),B,1,opt);
-    if(P.muz>0)draw(M.puff,q([S1.gun[0],S1.gun[1],S1.gun[2]-(G.up.cannons?6:3.3)]),b,rnd(.5,.9),{c:[1,.9,.5],e:1})}
+  for(const s of[-1,1]){const B=s<0?mir:b,q=k=>at(P.p,b,s*k[0],k[1],k[2]);for(const y of S1.quad?[S1.gun[1],S1.quad]:[S1.gun[1]])draw(G.up.cannons?M.barrelLong:M.barrel,q([S1.gun[0],y,S1.gun[2]]),b,1,hot);if(G.up.hull)draw(M.plate,q(S1.plate),B,1,opt);if(G.up.hull>1)draw(M.plate,q([S1.plate[0],S1.plate[1]-.9,S1.plate[2]+1.2]),B,1,opt);if(G.up.missiles)draw(M.rack,q(S1.rack),B,1,opt);
+    if(P.muz>0)draw(M.puff,q([S1.gun[0],S1.quad&&P.side%2?S1.quad:S1.gun[1],S1.gun[2]-(G.up.cannons?6:3.3)]),b,rnd(.5,.9),{c:[1,.9,.5],e:1})}
   const l=(P.boosting?11:2.4+Math.min(P.speed,90)*.03)*rnd(.85,1.15),cool=id==='elf'||id==='hawk',pc=id==='elf'?[.72,.58,1]:cool?[.42,.86,1]:[1,.85,.7];
   for(const[x,y,z,s]of S1.plumes)put(cool?M.plumeW:M.plume,rel(at(P.p,b,x,y,z)),b,s*1.15,s*1.15,l*(.55+s*.4),{a:1,e:1,c:P.boosting?pc.map(q=>q*1.15):pc});
   const sway=(G.dice||{a:0,b:0});
-  if(id==='lion'){ // tail and pipe flames
-    let p=at(P.p,b,0,2.1,5.2),a=b;for(let i=0;i<6;i++){const k=i/6,q=basis(P.yaw+Math.PI+Math.sin(G.t*3.4-i*.8)*.22+sway.a*k*.9,.75-k*1.1+Math.sin(G.t*2.6-i)*.14-P.pitch*.6,0);draw(M.link,p,{r:q.r,u:q.u,f:V(-q.f.x,-q.f.y,-q.f.z)},.95,opt);p=V(p.x+q.f.x*.92,p.y+q.f.y*.92,p.z+q.f.z*.92);a=q}draw(M.tuft,p,{r:a.r,u:a.u,f:V(-a.f.x,-a.f.y,-a.f.z)},1,opt);
-    for(const s of[-1,1])for(let i=0;i<4;i++){const f=norm(V(-b.r.x*s*.35-b.u.x*.8+b.f.x*.5,-b.r.y*s*.35-b.u.y*.8+b.f.y*.5,-b.r.z*s*.35-b.u.z*.8+b.f.z*.5)),r=norm(cross(f,b.f));put(M.plume,rel(at(P.p,b,s*2.35,3,-2.95+i*.72)),{f,r,u:cross(r,f)},.3,.3,P.boosting?rnd(1.6,2.8):rnd(.5,1),{e:1})}}
   if(id==='hawk'){const F=(P.fold||0)*1.05,c=Math.cos(F),q=Math.sin(F),up=.12+(1-(P.fold||0))*.1-sway.a*.05;for(const s of[-1,1]){const r=V(s*b.r.x*c-b.f.x*q+b.u.x*up,s*b.r.y*c-b.f.y*q+b.u.y*up,s*b.r.z*c-b.f.z*q+b.u.z*up),f=V(b.f.x*c+s*b.r.x*q,b.f.y*c+s*b.r.y*q,b.f.z*c+s*b.r.z*q);draw(M.wing_hawk,at(P.p,b,s*1,.35,1),{r,u:b.u,f},1,opt)}}
-  if(id==='panda'){const h=basis(P.yaw+sway.a*.3,P.pitch*.3,sway.a*.9);for(const[x,z]of[[-3,-1.6],[3,-1.6],[-3,1.5],[3,1.5],[-3,4.6],[3,4.6]])draw(M.lantern,at(P.p,b,x,3.6,z),h,1.1,opt);if(G.t-(P.steam||0)>.09){P.steam=G.t;const q=at(P.p,b,1.1,2.6,-2.4);add({m:'puff',p:q,v:V(P.v.x*.82+rnd(-1,1),P.v.y+rnd(3,5),P.v.z*.82+rnd(-1,1)),s:.3,g:1.3,t:0,l:.7,c:[[1,1,1],[1,1,1],[.95,.95,1],[.9,.9,.95]],glow:.25})}}
   if(G.up.drone&&P.drOn){const f=P.drE&&!P.drE.dead&&P.drD?lookBasis(P.drD):b;draw(M.drone,P.dr,f,1.15)}
 }
 // ---------- input
@@ -101,7 +97,7 @@ function bind(){
 // ---------- loop
 let last=0,acc=0,slow=0,fast=0,rest=4,dockOn=null;
 function frameTick(now){
-  requestAnimationFrame(frameTick);const raw=(now-last)/1000;last=now;if(raw>.5||raw<=0)return;const dt=Math.min(raw,.07);
+  requestAnimationFrame(frameTick);const raw=(now-last)/1000;last=now;if(raw<=0)return;const dt=Math.min(raw,.07);
   // drop internal resolution when frames run long, and try again later
   if(raw>.0225){slow+=raw;fast=0}else{fast+=raw;slow=Math.max(0,slow-raw*2)}if(slow>.7&&Gfx.scale>.5){Gfx.scale=Math.max(.5,Gfx.scale-.1);slow=0;rest*=1.6;fast=0}else if(fast>rest&&Gfx.scale<1){Gfx.scale=Math.min(1,Gfx.scale+.1);fast=0}
   input();acc+=dt;while(acc>=STEP){step(STEP);acc-=STEP}
@@ -118,8 +114,8 @@ function boot(){
   $('keys').innerHTML=matchMedia('(pointer:coarse)').matches?'Drag to steer, double-tap to roll. Hold Boost and Guns together.':'Steer with the mouse. Click to roll, hold left to boost, hold right to fire.<br>Space or 1 2 3 change the view. E docks, Q fires missiles, W and S set the throttle, M is sound.';
   if(!gl){$('start').textContent='This browser has no WebGL 2';return}
   setHull();P.hull=P.maxHull;$('bMis').classList.toggle('hide',!G.up.missiles);resize();bind();
-  view.addEventListener('webglcontextlost',e=>{e.preventDefault();save();setTimeout(()=>location.reload(),600)});
-  try{glInit();models()}catch(e){console.error(e);$('start').textContent='Graphics failed to start';return}
+  view.addEventListener('webglcontextlost',e=>{e.preventDefault();save();const n=store.get('lost',0)+1;store.set('lost',n);if(n<3)setTimeout(()=>location.reload(),600);else{store.set('lost',0);$('title').classList.remove('gone');$('title').style.display='';$('start').disabled=true;$('start').textContent='Graphics stopped. Reload to try again'}});
+  if(store.get('lost',0))Gfx.scale=.5;setTimeout(()=>store.set('lost',0),60000);try{glInit();models()}catch(e){console.error(e);$('start').textContent='Graphics failed to start';return}
   Zones.onready=k=>{if(k!=='ffl1')return;enterZone('ffl1');Cam.yaw=P.yaw;P.p=V(Z.TX[1],70,1480);$('start').disabled=false;$('start').textContent='Start';last=performance.now();requestAnimationFrame(frameTick)};
   choose(face.id,true);for(const k of['ffl1','safari','desert','coast'])wantZone(k);
 }

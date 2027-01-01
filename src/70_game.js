@@ -114,7 +114,7 @@ function target(cone,range,skip=[]){
 }
 function fire(){
   P.gunT=.112;P.side=(P.side||0)+1;P.heat+=.19/(ship().cool||1);P.cool=.28;
-  const S=ship().gun,z=S[2]-(G.up.cannons?5.6:2.9),sp=cannonSpeed()+(Z.space?P.speed:0),aim=G.aim;let goal;
+  const S0=ship(),S=S0.quad&&P.side%2?[S0.gun[0],S0.quad,S0.gun[2]]:S0.gun,z=S[2]-(G.up.cannons?5.6:2.9),sp=cannonSpeed()+(Z.space?P.speed:0),aim=G.aim;let goal;
   if(aim&&!aim.dead){const d=delta(P.p,aim.p),t=vlen(d)/sp,v=aim.v||V();goal=V(P.p.x+d.x+v.x*t,P.p.y+d.y+v.y*t,P.p.z+d.z+v.z*t)}else goal=at(P.p,P.b,0,0,-260);
   for(const s of[-1,1]){const m=at(P.p,P.b,s*S[0],S[1],z),d=norm(V(goal.x-m.x,goal.y-m.y,goal.z-m.z));G.bolts.push({p:m,o:at(P.p,P.b,s*S[0],S[1],-2),d,s:sp,t:cannonLife(),mine:1,h:cannonHit(),c:G.up.cannons>1?[.55,1,.9]:[1,.82,.3]})}
   P.muz=.05;sfx('gun');

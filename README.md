@@ -10,6 +10,6 @@ Open `JunkRunner.html` in a modern browser, or play it at https://rhender23.gith
 
 The source is in `src`. `sh build.sh` joins it into the finished page.
 
-**Pilots:** the lion man's hot rod, the elf princess's glass yacht, the panda bear's flying noodle cart and the hawk man's racer, whose wings fold when it boosts.
+**Pilots:** the lion man's four-winged fighter with a lion's mouth painted on the nose, the elf princess's glass yacht, the panda bear's twin-thruster heavy lifter and the hawk man's racer, whose wings fold when it boosts.
 
 **Worlds:** FFL1, an industrial moon; a safari planet full of animals; a desert planet with a buried city and sandstorms; and a castle coast. Climb high to leave one, then fly to the next. The second station, Crossroads, floats in between.
