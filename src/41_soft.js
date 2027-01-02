@@ -3,6 +3,7 @@ const Soft={on:false,X2:null,w:0,h:0,SW:512,SH:256,
   start(){this.on=true;Gfx.scale=.6;this.X2=view.getContext('2d',{alpha:false});this.sky=new Float32Array(this.SW*this.SH*3);return!!this.X2},
   hash(x,y){const s=Math.sin(x*12.98+y*78.23)*43758.5;return s-Math.floor(s)},
   env(e,sun){
+    this.kept=this.kept||{};const key=Z.kind;if(this.kept[key]){this.sky=this.kept[key];return}this.sky=this.kept[key]=new Float32Array(this.SW*this.SH*3);
     // sky map, same recipe as the shader
     const R=new Float32Array(4096),r=srand(9);for(let i=0;i<4096;i++)R[i]=r();
     const ns=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);x-=i;y-=j;z-=k;x=x*x*(3-2*x);y=y*y*(3-2*y);z=z*z*(3-2*z);const g=(a,b,c)=>R[(i+a)*57+(j+b)*113+(k+c)*271&4095],l=(c)=>{const p=g(0,0,c),q=g(1,0,c),s=g(0,1,c),t=g(1,1,c);return(p+(q-p)*x)*(1-y)+(s+(t-s)*x)*y},a=l(0);return a+(l(1)-a)*z};
@@ -59,6 +60,7 @@ const Soft={on:false,X2:null,w:0,h:0,SW:512,SH:256,
       for(let j=0;j<3;j++){let v=C[k+j];v+=((j?.2:1)-v)*rk;v=v*g;v+=(V[j]-v)*f;v=v<=0?0:v>=1?255:this.gm[v*1024|0];v=(v+b)/14.17;D[d+j]=Math.round(v)*14.17}D[d+3]=255}}
     this.X2.putImageData(this.img,0,0);
   },
+  mist(o,t){const M=Gfx.mist;if(!M[3])return;const q=t*M[3],k=1-Math.exp(-q*q),C=this.c;for(let j=0;j<3;j++)C[o+j]+=(M[j]-C[o+j])*k},
   skyAt(x,y,z,o){const S=this.sky,i=Math.min(this.SW-1,(Math.atan2(x,-z)/TAU+.5)*this.SW|0),j=Math.min(this.SH-1,(Math.asin(clamp(y,-1,1))/Math.PI+.5)*this.SH|0),k=(i+j*this.SW)*3,C=this.c;C[o]=S[k];C[o+1]=S[k+1];C[o+2]=S[k+2]},
   // light and haze for one point; n normal, p from the camera, writes to colour slot o
   shade(o,T,dx,dy,dz,nx,ny,nz,wx,wy,wz,bias,e,L){
@@ -87,10 +89,10 @@ const Soft={on:false,X2:null,w:0,h:0,SW:512,SH:256,
     const zb=this.z,C=this.c,ox=mod(c.p.x,W),oy=c.p.y,oz=mod(c.p.z,W),R=c.r,U=c.u,F=c.f,far=Gfx.far,top=Z.top+.5,clip=c.clip||999;const q=c.ship?rel(c.ship):V(0,1e5,0);this.sx=q.x;this.sy=q.y;this.sz=q.z;
     for(let y=0,i=0;y<h;y++){const vy=((y+.5)/h*2-1)*ty;for(let x=0;x<w;x++,i++){const vx=((x+.5)/w*2-1)*tx;let dx=F.x+R.x*vx+U.x*vy,dy=F.y+R.y*vx+U.y*vy,dz=F.z+R.z*vx+U.z*vy;const zc=1/Math.sqrt(dx*dx+dy*dy+dz*dz),o=i*3;dx*=zc;dy*=zc;dz*=zc;let t=0,hit=false;
       if(!e.space){if(clip<oy&&dy<0)t=(clip-oy)/dy;else if(oy>top)t=dy<-.001?(top-oy)/dy:1e9;if(t<far)hit=this.trace(ox,oy,oz,dx,dy,dz,t,far)}
-      if(!hit){zb[i]=1e9;this.skyAt(dx,dy,dz,o);if(!e.space){let f=clamp((.22-dy)/.25,0,1);f=f*f*(3-2*f)*(dy<0?1:.92);const hy=clamp(dy*2.5+.3,0,1);for(let j=0;j<3;j++)C[o+j]+=(e.hz[0][j]+(e.hz[1][j]-e.hz[0][j])*hy-C[o+j])*f}continue}
+      if(!hit){zb[i]=1e9;this.skyAt(dx,dy,dz,o);const A=Gfx.air,ak=A[3]*(e.space?1:clamp((dy-.05)/.65,0,1));if(ak)for(let j=0;j<3;j++)C[o+j]+=(A[j]-C[o+j])*ak;if(e.space)this.mist(o,600);else{let f=clamp((.22-dy)/.25,0,1);f=f*f*(3-2*f)*(dy<0?1:.92);const hy=clamp(dy*2.5+.3,0,1);for(let j=0;j<3;j++)C[o+j]+=(e.hz[0][j]+(e.hz[1][j]-e.hz[0][j])*hy-C[o+j])*f;this.mist(o,600)}continue}
       const T=this.T;zb[i]=T*zc;if(T<=t+.02&&t>0&&clip<900){C[o]=.09;C[o+1]=.06;C[o+2]=.14;continue}
       const nx=this.nx,ny=this.ny,nz=this.nz,X=ox+dx*T,Y=oy+dy*T,z=oz+dz*T,wall=ny<.55;let m=this.m;if(m===4&&wall)m=2;if(wall&&(m===6||m===8||m===11||m===12||m===7&&e.id===3))m=9;
-      this.paint(m,wall,X,Y,z,nx,ny,nz,this.seed,T<200,e,this.t,m===7?Z.glow[((X&2047)>>3)+((z&2047)>>3)*256]/255:0);this.shade(o,T,dx,dy,dz,nx,ny,nz,X+nx*.9,Y+ny*.9,z+nz*.9,m<32?2.6:1.1,e,L)}}
+      this.paint(m,wall,X,Y,z,nx,ny,nz,this.seed,T<200,e,this.t,m===7?Z.glow[((X&2047)>>3)+((z&2047)>>3)*256]/255:0);this.shade(o,T,dx,dy,dz,nx,ny,nz,X+nx*.9,Y+ny*.9,z+nz*.9,m<32?2.6:1.1,e,L);this.mist(o,T)}}
   },
   mesh(m,w,h,tx,ty,c,e,L){
     const v=m.v,N=m.n,I=m.inst,zb=this.z,C=this.c,R=c.r,U=c.u,F=c.f,K=this.K,P=this.P&&this.P.length>=N*3?this.P:this.P=new Float32Array(Math.max(N*3,9000)),s=Gfx.sun,ox=mod(c.p.x,W),oy=c.p.y,oz=mod(c.p.z,W),bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
@@ -107,7 +109,7 @@ const Soft={on:false,X2:null,w:0,h:0,SW:512,SH:256,
             const j=i*10,nx0=v[j+3],ny0=v[j+4],nz0=v[j+5];let nx=I[a]*nx0+I[a+1]*ny0+I[a+2]*nz0,ny=I[a+4]*nx0+I[a+5]*ny0+I[a+6]*nz0,nz=I[a+8]*nx0+I[a+9]*ny0+I[a+10]*nz0;const l=1/(Math.hypot(nx,ny,nz)||1);nx*=l;ny*=l;nz*=l;const r=v[j+6]*I[a+12],g=v[j+7]*I[a+13],b=v[j+8]*I[a+14],em=clamp(Math.max(v[j+9],0)+glow,0,1);
             if(sp>.5){const u=Math.max(nx*s[0]+ny*s[1]+nz*s[2],0);col=[r,g,b].map((q,n)=>{const lit=q*(e.amb0[n]*1.25+e.sunC[n]*u);return lit+(q-lit)*em})}
             else{const cx=px+I[a]*v[j]+I[a+1]*v[j+1]+I[a+2]*v[j+2],cy=py+I[a+4]*v[j]+I[a+5]*v[j+1]+I[a+6]*v[j+2],cz=pz+I[a+8]*v[j]+I[a+9]*v[j+1]+I[a+10]*v[j+2],T=Math.hypot(cx,cy,cz)||1;K[0]=r;K[1]=g;K[2]=b;K[3]=K[4]=K[5]=0;this.shade(o,T,cx/T,cy/T,cz/T,nx,ny,nz,ox+cx+nx*.4,oy+cy+ny*.4,oz+cz+nz*.4,4,e,L);col=[C[o]+(r*1.15-C[o])*em,C[o+1]+(g*1.15-C[o+1])*em,C[o+2]+(b*1.15-C[o+2])*em]}
-            for(let n=0;n<3;n++)col[n]+=(1-col[n])*wh}
+            const tt=Math.hypot(px,py,pz),A=Gfx.air,M=Gfx.mist,ak=sp>.5?A[3]*.75*clamp((tt-90)/710,0,1):0,mk=1-Math.exp(-tt*tt*M[3]*M[3]);for(let n=0;n<3;n++){col[n]+=(1-col[n])*wh;col[n]+=(A[n]-col[n])*ak;col[n]+=(M[n]-col[n])*mk}}
           zb[k]=d;C[o]=col[0];C[o+1]=col[1];C[o+2]=col[2]}}}
   }
 };

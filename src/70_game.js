@@ -1,5 +1,6 @@
-const STEP=1/60,STN1={x:1080,y:292,z:470},STN2={x:0,y:0,z:0};
-const stn=()=>Z.kind==='ffl1'?STN1:Z.space?STN2:null;
+const STEP=1/60,STN1={x:-1340,y:60,z:330,name:'FFL1 Station',at:0},STN2={x:0,y:0,z:0,name:'Crossroads',at:1},STNS=[STN1,STN2];
+// both stations float in open space; this is the nearer one
+const stn=()=>!Z.space?null:vlen(delta(P.p,STN1))<vlen(delta(P.p,STN2))?STN1:STN2;
 const WORLDS={ffl1:{name:'FFL1',p:V(-2250,-160,700),r:430,good:'ingot',spec:'shard'},safari:{name:'Safari planet',p:V(1500,210,1750),r:470,good:'fruit',spec:'seed'},desert:{name:'Desert planet',p:V(1950,-120,-1350),r:450,good:'relic',spec:'idol'},coast:{name:'Castle coast',p:V(-900,260,-2250),r:440,good:'glass',spec:'pearl'}};
 // goods: what each station pays, FFL1 first and Crossroads second
 const GOODS={ingot:{name:'Refined ingots',one:'refined ingot',at:[28,62],from:'FFL1 crane loads'},fruit:{name:'Honey fruit',one:'honey fruit',at:[64,40],from:'poachers’ trucks on the safari planet'},relic:{name:'Old relics',one:'old relic',at:[70,52],from:'sealed jars on the desert planet'},glass:{name:'Sea glass',one:'sea glass',at:[60,76],from:'raider ships on the castle coast'}};
@@ -9,7 +10,7 @@ const UP={ // each level: price in credits, then the special items it needs
   cannons:{name:'Longer cannons',max:2,cost:[[220,{}],[600,{idol:2}]],text:['Longer barrels: bolts fly faster and reach further.','Hotter bolts that hit harder.']},
   drone:{name:'Drone sidekick',max:2,cost:[[450,{seed:1}],[900,{seed:2,pearl:1}]],text:['Flies beside you and picks its own targets.','Fires twice as fast.']},
   hull:{name:'Stronger hull',max:2,cost:[[200,{}],[550,{pearl:2}]],text:['Half as much hull again, and hits hurt less.','Double hull, and hits hurt much less.']}};
-const G={mode:'title',t:0,score:0,high:store.get('high',0),credits:store.get('credits',0),spec:Object.assign({shard:store.get('shards',0),seed:0,idol:0,pearl:0},store.get('spec',{})),goods:{ingot:0,fruit:0,relic:0,glass:0},home:'ffl1',visits:0,animals:[],seen:{},storm:0,veil:0,up:Object.assign({missiles:0,cannons:0,drone:0,hull:0},store.get('up',{})),
+const G={mode:'title',t:0,score:0,high:store.get('high',0),credits:store.get('credits',0),spec:Object.assign({shard:store.get('shards',0),seed:0,idol:0,pearl:0},store.get('spec',{})),goods:{ingot:0,fruit:0,relic:0,glass:0},home:STN1,visits:0,animals:[],seen:{},storm:0,veil:0,up:Object.assign({missiles:0,cannons:0,drone:0,hull:0},store.get('up',{})),
   scrap:0,chain:0,mult:1,chainT:0,quests:store.get('quests',[]).filter(q=>q.ev!=='pad'||q.z),offers:[],price:{scrap:5},cam:1,camW:[0,1,0],msg:'',msgT:0,shake:0,flash:0,
   bolts:[],missiles:[],rocks:[],mines:[],turrets:[],fighters:[],loot:[],parts:[],decals:[],tosses:[],arms:[],timers:[],near:[],low:matchMedia('(prefers-reduced-motion: reduce)').matches};
 const P={p:V(250,30,1500),yaw:0,pitch:0,bank:0,speed:60,throttle:.5,steerX:0,steerY:0,mode:'fly',hull:100,maxHull:100,heat:0,lock:false,cool:0,gunT:0,misT:0,rollT:0,rollDir:1,inv:0,noDock:0,boosting:false,b:basis(0,0,0),vb:basis(0,0,0),v:V(),yr:0,pr:0,jaw:0,stuck:0,dr:V(),drT:0};
@@ -41,7 +42,7 @@ function populate(){
   Z.herds.forEach((h,i)=>{h.id=i;for(let k=0;k<h.n;k++){const x=h.x+rnd(-24,24),z=h.z+rnd(-24,24);addAnimal(h.k,x,h.k==='bird'?h.y:height(x,z),z,h)}});
 }
 function addAnimal(k,x,y,z,h){const o={k,p:V(x,y,z),yaw:rnd(TAU),dir:rnd(TAU),ph:rnd(TAU),s:rnd(.8,1.12)*(rnd()<.18?.62:1),fear:0,tum:0,h,ox:rnd(-12,12),oy:rnd(-5,5),oz:rnd(-12,12),bank:0,pitch:0};G.animals.push(o);return o}
-function spaceRock(d){const a=rnd(TAU),b=rnd(-.5,.5),q=V(P.p.x+Math.cos(a)*d,P.p.y+Math.sin(b)*d,P.p.z+Math.sin(a)*d);for(const k in WORLDS)if(vlen(delta(q,WORLDS[k].p))<WORLDS[k].r+60)return;if(vlen(q)<170)return;addRock(q.x,q.y,q.z,rnd()<.3?rnd(10,22):rnd(4,9))}
+function spaceRock(d){const a=rnd(TAU),b=rnd(-.5,.5),q=V(P.p.x+Math.cos(a)*d,P.p.y+Math.sin(b)*d,P.p.z+Math.sin(a)*d);for(const k in WORLDS)if(vlen(delta(q,WORLDS[k].p))<WORLDS[k].r+230)return;if(STNS.some(s=>vlen(delta(q,s))<190))return;addRock(q.x,q.y,q.z,rnd()<.3?rnd(10,22):rnd(4,9))}
 function addRock(x,y,z,r,v){const o={kind:'rock',p:V(x,y,z),r,hp:Math.max(1,Math.round(r*.6)),m:pick(M.rock),v:v||V(rnd(-3,3),0,rnd(-3,3)),y:rnd(TAU),x:rnd(TAU),s:rnd(-.6,.6),fl:0};G.rocks.push(o);return o}
 // shards wait in the tunnels and trenches, where getting them takes some flying
 function placeShard(){const a=rnd()<.5,t=pick(a?Z.TZ:Z.TX),l=rnd(W);for(let k=0;k<20;k++){const q=V(a?l+k*7:t+rnd(-9,9),rnd(12,36),a?t+rnd(-9,9):l+k*7),c=V(q.x,q.y,q.z);if(!pushOut(c,5)){G.loot.push({k:'spec',p:q,v:V(),t:1e9,a:0});return}}}
@@ -101,7 +102,7 @@ function die(){
   G.lost=G.scrap;G.scrap=0;for(const k in G.goods)G.goods[k]=0;G.storm=0;G.best=G.score>G.high;save();
 }
 function respawn(){
-  if(Z.kind!==G.home)enterZone(G.home);const STN=stn();G.veil=0;
+  if(!Z.space)enterZone('space');const STN=G.home;G.veil=0;P.leave=P.arrive=0;say('Fly at a planet to land on it.',4);
   Object.assign(P,{p:V(STN.x,STN.y,STN.z+40),mode:'fly',hull:P.maxHull,heat:0,lock:false,inv:3,noDock:1,launch:3,yaw:Math.PI,pitch:0,bank:0,speed:80,rollT:0});
   G.score=0;G.chain=0;G.mult=1;G.seen={};G.fighters.length=0;G.bolts.length=0;face.hold=0;face.state='idle';In.boost=In.fire=false;
 }
@@ -166,7 +167,7 @@ function foes(dt){
     if(e.los&&e.cd<0&&Math.abs(dy)<.12){const b={r:V(Math.cos(e.yaw),0,Math.sin(e.yaw)),f:dirOf(e.yaw,e.pitch)};b.u=cross(b.r,b.f);const s=e.burst%2?1:-1;G.bolts.push({p:at(V(e.p.x,e.p.y+.2,e.p.z),b,s,0,-7.5),d:b.f,s:125,t:2.6,c:[1,.3,.5]});sfx('enemy',.8,l);if(++e.burst%6===0)e.cd=rnd(1.9,3);else e.cd=.17}
   }
   // the moon answers high scores with more interceptors
-  const sd=G.sd,want=live&&(Z.space||P.p.y<230)&&P.noDock<=0&&sd>(Z.space?500:260)?Z.space?Math.min(3,Math.floor(G.score/2000)):Math.min(6,1+Math.floor(G.score/2500)):0;G.spawnT=(G.spawnT||9)-dt;
+  const sd=G.sd,want=live&&(Z.space||P.p.y<230)&&P.noDock<=0&&sd>500&&!(Gfx.air[3]>.25&&Z.space)?Z.space?Math.min(3,Math.floor(G.score/2000)):Math.min(6,1+Math.floor(G.score/2500)):0;G.spawnT=(G.spawnT||9)-dt;
   if(want>G.fighters.length&&G.spawnT<0){G.spawnT=rnd(5,9);const a=P.yaw+rnd(-1,1),q=rnd(380,460);G.fighters.push({kind:'fighter',p:V(P.p.x+Math.sin(a)*q,(Z.space?P.p.y-20:Math.max(P.p.y,95))+rnd(10,40),P.p.z-Math.cos(a)*q),r:3.6,hp:3,yaw:a+Math.PI,pitch:0,bank:0,cd:rnd(1,3),f:V(),v:V(),side:rnd(-1,1),t:0,run:0});if(!G.warned){G.warned=1;say({ffl1:'Interceptors! The moon defends itself',safari:'Poachers’ gyros coming in!',desert:'The scarabs are awake!',coast:'Castle dragons in the air!',space:'Pirates!'}[Z.kind],3)}}
   for(const e of G.fighters){
     e.t+=dt;e.fl=Math.max(0,(e.fl||0)-dt*6);const d=delta(e.p,P.p),l=vlen(d);if(l>1000||!live&&G.mode==='play'&&P.mode!=='dead'){e.dead=true;continue}
@@ -238,10 +239,10 @@ function fly(dt){
   if(G.mode==='title'||G.auto){const a=autopilot(dt);sx=a.x;sy=a.y;boost=a.boost;fireOn=false}
   P.steerX=damp(P.steerX,sx,11,dt);P.steerY=damp(P.steerY,sy,11,dt);
   if(boost&&!P.boosting){sfx('boost');P.kick=1}P.boosting=boost;P.kick=Math.max(0,(P.kick||0)-dt*2);
-  const top=(boost?128:lerp(38,84,P.throttle))*ship().speed*(Z.space?2.5:1);P.speed=damp(P.speed,top,boost?3.2:1.7,dt);
+  const top=(boost?128:lerp(38,84,P.throttle))*ship().speed*(Z.space?1+1.5*ss(60,480,nearWorld().a):1);P.speed=damp(P.speed,top,boost?3.2:1.7,dt);
   const y0=P.yaw,p0=P.pitch,ax=Math.abs(P.steerX);
-  P.yaw+=P.steerX*(1.05+ax*.65)*ship().turn*(boost?.8:1)*dt;P.pitch=damp(P.pitch,P.steerY*1.02,3.6*ship().turn,dt);
-  if(!Z.space&&G.mode==='title'&&P.p.y>395)P.pitch=Math.min(P.pitch,-(P.p.y-395)*.02);
+  P.yaw+=P.steerX*(1.05+ax*.65)*ship().turn*(boost?.8:1)*dt;P.pitch=damp(P.pitch,P.leave?P.hold:P.arrive?Math.min(P.steerY*1.02,-.42):P.steerY*1.02,3.6*ship().turn,dt);
+  if(!Z.space&&G.mode==='title'&&P.p.y>335)P.pitch=Math.min(P.pitch,-(P.p.y-335)*.02);
   // soft pull to the middle of a trench, only when flying along it
   P.trench=null;if(!Z.space&&P.p.y<GROUND-1&&height(P.p.x,P.p.z)<GROUND-20){const f=P.b.f;for(const[l,a]of[[Z.TX,0],[Z.TZ,1]])for(const t of l){const o=wd((a?P.p.z:P.p.x)-t);if(Math.abs(o)<30&&Math.abs(a?f.x:f.z)>.8){const dirn=a?(f.x>0?Math.PI/2:-Math.PI/2):(f.z>0?Math.PI:0),sgn=a?(f.x>0?-1:1):(f.z>0?1:-1);const w=wa(dirn+sgn*clamp(o*.022,-.35,.35)-P.yaw);P.yaw+=w*(1-clamp(ax*1.6,0,1))*2.2*dt;P.trench=a?'z':'x'}}}
   if(P.trench&&G.mode==='play'){G.trT=(G.trT||0)+dt;if(G.trT>1){G.trT=0;points(10)}}
@@ -257,11 +258,10 @@ function fly(dt){
   if(G.up.drone){const a=G.t*1.3,g=at(P.p,P.b,Math.cos(a)*7.5,3.6+Math.sin(a*1.7),3+Math.sin(a)*4);if(!P.drOn||vlen(delta(P.dr,g))>80){P.dr=g;P.drOn=1}P.dr=mixv(P.dr,g,1-Math.exp(-9*dt));P.drT-=dt;if(P.drT<0&&G.mode==='play'){P.drT=.12;let e=null,bd=Z.space?420:200;for(const o of G.near){if(o.dead||o.kind==='rock'&&o.r<4)continue;const l=vlen(delta(P.dr,o.p))*(o.kind==='rock'?1.7:1);if(l<bd){const d=norm(delta(P.dr,o.p));if(!raycast(P.dr,d,Math.max(1,l/(o.kind==='rock'?1.7:1)-o.r-2))){bd=l;e=o}}}
       P.drE=e;if(e){const d=delta(P.dr,e.p),l=vlen(d),v=e.v||V(),q=norm(V(d.x+v.x*l/330,d.y+v.y*l/330,d.z+v.z*l/330));P.drD=q;G.bolts.push({p:V(P.dr.x+q.x*2,P.dr.y+q.y*2,P.dr.z+q.z*2),d:q,s:330,t:Z.space?1.4:.7,mine:1,h:.6,c:[.4,1,.85]});P.drT=G.up.drone>1?.24:.48;sfx('drone',.7)}}}
   // station
-  const STN=stn(),sd=STN?vlen(delta(P.p,STN)):1e9,pullR=Z.space?230:175;P.launch=Math.max(0,(P.launch||0)-dt);if(P.noDock>0){P.noDock-=dt;if(sd<pullR+60)P.noDock=Math.max(P.noDock,.2)}
+  const STN=stn(),sd=STN?vlen(delta(P.p,STN)):1e9,pullR=230;P.launch=Math.max(0,(P.launch||0)-dt);if(P.noDock>0){P.noDock-=dt;if(sd<pullR+60)P.noDock=Math.max(P.noDock,.2)}
   if(P.launch<=0&&sd<72){const d=delta(STN,P.p),n=V(d.x/sd,d.y/sd,d.z/sd);P.p.x+=n.x*(72-sd);P.p.y+=n.y*(72-sd);P.p.z+=n.z*(72-sd);crash(n,0)}
   G.sd=sd;if(G.mode!=='play'||G.auto)return;if(P.noDock<=0&&sd<pullR)dockPull();
-  if(Z.space){for(const k in WORLDS)if(vlen(delta(P.p,WORLDS[k].p))<WORLDS[k].r+75)return warpTo(k)}
-  else{if(P.p.y>330&&P.pitch>.1&&G.msgT<=0)say('Keep climbing to leave '+(Z.kind==='ffl1'?'FFL1':'the planet'),1.2);if(P.p.y>430)return warpTo('space')}
+  skies(dt);
   if(G.mode==='play')for(const q of G.quests)if(q.ev==='pad'&&q.z===Z.kind&&q.have<q.need){const p=Z.pads[q.pad];if(Math.hypot(wd(P.p.x-p.x),wd(P.p.z-p.z))<24&&P.p.y<p.y+34){quest('pad');burst(V(p.x,p.y+3,p.z),5,'teal');points(150)}}
 }
 function dockPull(){
@@ -273,9 +273,9 @@ function pull(dt){
   P.pt+=dt;const t=clamp(P.pt/P.pl,0,1),k=t*t*(3-2*t),a=P.from,s=P.goal,b=V(a.x+P.f0.x*50,a.y+P.f0.y*50,a.z+P.f0.z*50),c=V(s.x,s.y,s.z+150),e=V(s.x,s.y,s.z+22),B=q=>{const w=[(1-q)**3,3*q*(1-q)**2,3*q*q*(1-q),q**3];return V(a.x*w[0]+b.x*w[1]+c.x*w[2]+e.x*w[3],a.y*w[0]+b.y*w[1]+c.y*w[2]+e.y*w[3],a.z*w[0]+b.z*w[1]+c.z*w[2]+e.z*w[3])};
   const p=B(k),q=B(Math.min(1,k+.02));if(k<.97){const d=norm(V(q.x-p.x,q.y-p.y,q.z-p.z)),y=Math.atan2(d.x,-d.z),dy=wa(y-P.yaw);P.yaw+=dy*Math.min(1,dt*5);P.pitch=damp(P.pitch,Math.asin(clamp(d.y,-1,1)),5,dt);P.bank=damp(P.bank,clamp(dy,-.8,.8),4,dt)}
   P.yr=0;P.p=p;P.speed=lerp(70,12,t);P.heat=Math.max(0,P.heat-dt*3);P.b=P.vb=basis(P.yaw,P.pitch,P.bank);P.v=V();P.fold=0;
-  if(t>=1){P.mode='docked';P.hull=P.maxHull;P.speed=0;P.yaw=0;G.home=Z.kind;save();sfx('dock');openDock()}
+  if(t>=1){P.mode='docked';P.hull=P.maxHull;P.speed=0;P.yaw=0;G.home=stn();save();sfx('dock');openDock()}
 }
-function undock(){const STN=stn();P.mode='fly';const s=delta(P.p,STN);P.p=V(P.p.x+s.x,STN.y,P.p.z+s.z+44);P.yaw=Math.PI;P.pitch=0;P.bank=0;P.speed=95;P.noDock=2;P.launch=3;P.inv=2;P.b=P.vb=basis(P.yaw,0,0);G.fighters.length=0;save();say(Z.space?'Pick a planet and fly straight at it.':'Climb high to leave FFL1 for the other planets.',4);sfx('boost')}
+function undock(){const STN=stn();P.mode='fly';const s=delta(P.p,STN);P.p=V(P.p.x+s.x,STN.y,P.p.z+s.z+44);P.yaw=Math.PI;P.pitch=0;P.bank=0;P.speed=95;P.noDock=2;P.launch=3;P.inv=2;P.b=P.vb=basis(P.yaw,0,0);G.fighters.length=0;save();say('Pick a planet and fly straight at it.',4);sfx('boost')}
 // finds its own way: tries nine directions and takes the clearest one near the goal
 const Auto={i:0,x:0,y:0,t:0,go:null,hold:0};
 function autopilot(dt){
@@ -292,24 +292,47 @@ function step(dt){
   G.t+=dt;G.msgT-=dt;G.hitT=(G.hitT||0)-dt;P.inv-=dt;G.flash=Math.max(0,G.flash-dt*2.2);G.shake=Math.max(0,G.shake-dt*2.4);if(G.pop&&(G.pop.t-=dt)<0)G.pop=null;
   if(G.mult>1||G.chain){G.chainT-=dt;if(G.chainT<0){G.mult=Math.max(1,G.mult-1);G.chain=(G.mult-1)*4;G.chainT=2.5}}
   const due=G.timers.filter(q=>q.z===Z.kind&&(q.t-=dt)<=0);if(due.length){G.timers=G.timers.filter(q=>!due.includes(q));due.forEach(q=>q.f())}
-  if(P.mode==='fly')fly(dt);else if(P.mode==='pull')pull(dt);else if(P.mode==='warp')warp(dt);else if(P.mode==='dead'){P.deadT+=dt;P.speed=0;P.v=V();if(P.deadT>1.9&&!G.deadUI){G.deadUI=1;openDead()}}else P.v=V();
+  if(P.mode==='fly')fly(dt);else if(P.mode==='pull')pull(dt);else if(P.mode==='dead'){P.deadT+=dt;P.speed=0;P.v=V();if(P.deadT>1.9&&!G.deadUI){G.deadUI=1;openDead()}}else P.v=V();
   foes(dt);arms(dt);fauna(dt);weather(dt);shots(dt);drift(dt);face.step(dt,P);if(G.score>G.high)G.high=G.score;
   // hanging dice in the cockpit: a damped pendulum pushed by turns
   const D=G.dice=G.dice||{a:0,v:0,b:0,w:0};D.v+=(-D.a*34-D.v*1.5-P.yr*9*Math.min(1,P.speed/60)+(G.swing||0)*4)*dt;D.a=clamp(D.a+D.v*dt,-1.35,1.35);D.w+=(-D.b*34-D.w*1.5+P.pr*8-(P.kick||0)*14)*dt;D.b=clamp(D.b+D.w*dt,-1,1);G.swing=0;
 }
-// ---------- between worlds
-function warpTo(k){if(P.mode!=='fly')return;P.mode='warp';P.wt=0;P.wp=0;P.dest=k;P.src=Z.kind;P.rollT=0;P.boosting=false;P.wait=0;Gfx.veilC=ENV[k==='space'?Z.kind:k].veil;if(k!=='space')wantZone(k,true);sfx('boost')}
-function warp(dt){
-  P.speed=damp(P.speed,Z.space?230:110,2,dt);P.v=V(P.b.f.x*P.speed,P.b.f.y*P.speed,P.b.f.z*P.speed);if(P.wp||P.wt<.9){P.p.x+=P.v.x*dt;P.p.y+=P.v.y*dt;P.p.z+=P.v.z*dt}
-  P.bank=damp(P.bank,0,3,dt);P.steerX=P.steerY=0;P.b=P.vb=basis(P.yaw,P.pitch,P.bank);P.yr=P.pr=0;P.wt+=dt;
-  if(!P.wp){G.veil=clamp(P.wt/.9,0,1);if(P.wt<1)return;
-    if(P.dest!=='space'&&!Zones[P.dest]){P.wait+=dt;if(P.wait>.6)say('Coming in through the clouds',.3);return}
-    enterZone(P.dest);P.wp=1;P.wt=0;
-    if(Z.space){const w=WORLDS[P.src],n=norm(V(-w.p.x,-w.p.y+500,-w.p.z)),d=w.r+170;P.p=V(w.p.x+n.x*d,w.p.y+n.y*d,w.p.z+n.z*d);const g=norm(delta(P.p,STN2));P.yaw=Math.atan2(g.x,-g.z);P.pitch=Math.asin(clamp(g.y,-1,1));P.speed=230;say(G.seen.space?'Open space':'Open space. Fly at a planet to land on it.',3.5);G.seen.space=1}
-    else{P.p=Z.kind==='ffl1'?V(STN1.x-120,372,STN1.z+620):V(rnd(W),385,rnd(W));P.yaw=Z.kind==='ffl1'?0:rnd(-3,3);P.pitch=-.3;P.speed=110;say(WORLDS[Z.kind].name,3);if(!G.seen[Z.kind]){G.seen[Z.kind]=1;points(500)}}
-    P.b=P.vb=basis(P.yaw,P.pitch,0);Cam.yaw=P.yaw;Cam.pitch=P.pitch;foes(0);return}
-  G.veil=1-clamp(P.wt/1.1,0,1);if(P.wt>1.1){G.veil=0;P.mode='fly';P.inv=1.5;P.noDock=.5}
+// ---------- between worlds: one flight, up through the clouds and out, or down through them and in
+// Every spot on the ground has its place on the globe seen from space. The change of world happens in the thick of the cloud.
+const SKYTOP=462,SHELL=70;
+function nearWorld(){let b=null;for(const k in WORLDS){const w=WORLDS[k],d=delta(w.p,P.p),l=vlen(d),a=l-w.r;if(!b||a<b.a)b={k,w,a,n:V(d.x/l,d.y/l,d.z/l)}}return b}
+function globe(k){const w=WORLDS[k],t=k==='ffl1'?STN1:STN2;return{x0:k==='ffl1'?Zones.ffl1.TX[1]:W/2,lon0:Math.atan2(t.x-w.p.x,-(t.z-w.p.z))}}
+function axes(lon,lat){const c=Math.cos(lon),s=Math.sin(lon),C=Math.cos(lat),S=Math.sin(lat);return{n:V(s*C,S,-c*C),e:V(-c,0,-s),h:V(-s*S,C,c*S)}}
+function turnTo(yaw,pitch){const y=yaw-P.yaw,p=pitch-P.pitch;P.yaw=yaw;P.pitch=pitch;Cam.yaw+=y;Cam.pitch+=p;P.b=P.vb=basis(P.yaw,P.pitch,P.bank)}
+function passOut(){
+  const k=Z.kind,w=WORLDS[k],g=globe(k),A=axes(g.lon0-wd(P.p.x-g.x0)/W*TAU,.25+(.5-mod(P.p.z,W)/W)*.7),f=P.b.f,y=Math.max(f.y,.3),d=norm(V(A.e.x*f.x+A.n.x*y-A.h.x*f.z,A.e.y*f.x+A.n.y*y-A.h.y*f.z,A.e.z*f.x+A.n.z*y-A.h.z*f.z));
+  enterZone('space');const r=w.r+SHELL+2;P.p=V(w.p.x+A.n.x*r,w.p.y+A.n.y*r,w.p.z+A.n.z*r);turnTo(Math.atan2(d.x,-d.z),Math.asin(clamp(d.y,-1,1)));P.leave=1;P.arrive=0;P.hold=P.pitch;P.inv=Math.max(P.inv,1);
+  say(G.seen.space?'Open space':'Open space. The stations are out here.',3.5);G.seen.space=1;foes(0)}
+function passIn(k){
+  const o=nearWorld(),g=globe(k),lat=clamp(Math.asin(clamp(o.n.y,-1,1)),-.09,.59),lon=Math.atan2(o.n.x,-o.n.z),A=axes(lon,lat),f=P.b.f;
+  enterZone(k);P.p=V(mod(g.x0-wa(lon-g.lon0)/TAU*W,W),SKYTOP,mod((.5-(lat-.25)/.7)*W,W));turnTo(Math.atan2(dot(f,A.e),dot(f,A.h)),clamp(Math.asin(clamp(dot(f,A.n),-1,1)),-.8,-.42));P.arrive=1;P.leave=0;P.inv=Math.max(P.inv,1);P.speed=Math.min(P.speed,135);
+  say(WORLDS[k].name,3);if(!G.seen[k]){G.seen[k]=1;points(500)}foes(0)}
+// called every step in flight: when to change worlds, and the wind and fire on the way
+function skies(dt){
+  const m=Gfx.mist[3]/.028;
+  if(Z.space){const o=nearWorld(),into=-dot(P.b.f,o.n);
+    if(P.leave&&(o.a>260||o.a>110&&into>0))P.leave=0;
+    if(o.a<900&&into>.5)wantZone(o.k,true);
+    if(o.a<SHELL){if(into>0){if(Zones[o.k])return passIn(o.k);say('Coming in through the clouds',.3)}const r=o.w.r+SHELL;P.p=V(o.w.p.x+o.n.x*r,o.w.p.y+o.n.y*r,o.w.p.z+o.n.z*r)}
+    // the nose glows on the way down
+    if(into>.3&&o.a<330&&m<.8&&P.speed>70){if(!G.low)G.shake=Math.max(G.shake,.22);for(let i=0;i<2;i++){const a=rnd(TAU),q=rnd(2,6.5);add({m:'bolt',p:at(P.p,P.b,Math.cos(a)*q,Math.sin(a)*q*.7,-9),v:V(P.v.x*.45,P.v.y*.45,P.v.z*.45),s:.3,g:0,t:0,l:.38,col:pick([[1,.55,.2],[1,.8,.45],[1,.4,.15]]),glow:1,along:1})}}
+  }else{
+    if(P.arrive&&P.p.y<345)P.arrive=0;
+    if(P.p.y>300&&P.pitch>.1&&G.msgT<=0)say('Keep climbing to leave '+(Z.kind==='ffl1'?'FFL1':'the planet'),1.2);
+    if(P.p.y>SKYTOP){if(P.b.f.y>0)return passOut();P.p.y=SKYTOP}
+  }
+  // wisps rushing past
+  if(m>.12&&rnd()<.55){const c=(Z.space?ENV[nearWorld().k]:Gfx.env).cloud,a=rnd(TAU),q=rnd(5,22);add({m:'puff',p:at(P.p,P.b,Math.cos(a)*q,Math.sin(a)*q*.7,-rnd(50,90)),v:V(),s:rnd(.8,2.2),g:1.5,t:0,l:rnd(.7,1.1),c:[c,c,c,c],glow:.5})}
 }
+// how much cloud and air is around the ship, for the renderer
+function atmos(){
+  let c,a,m,k;if(Z.space){const o=nearWorld(),e=ENV[o.k];c=e.cloud;a=e.air;m=1-ss(SHELL+6,210,o.a);k=.92*(1-ss(110,620,o.a))}else{c=Gfx.env.cloud;a=Gfx.env.air;m=ss(372,SKYTOP-8,P.p.y);k=.9*ss(170,430,P.p.y)}
+  Gfx.mist=[c[0],c[1],c[2],.028*m];Gfx.air=[a[0],a[1],a[2],k];Gfx.cloudy=m}
 // ---------- animals and weather
 function hitAnimal(a){if(a.tum>0||G.mode!=='play')return;a.tum=1.2;a.fear=4;breakChain();G.score=Math.max(0,G.score-150);G.pop={p:V(a.p.x,a.p.y+4,a.p.z),s:'−150',t:1};say('Don’t hurt the animals! That cost you points.',2.5);sfx('no');for(let i=0;i<4;i++)add({m:'puff',p:V(a.p.x,a.p.y+1,a.p.z),v:V(rnd(-6,6),rnd(1,5),rnd(-6,6)),s:1,g:2.5,t:0,l:.8,c:[[.85,.75,.55],[.8,.7,.5],[.7,.6,.45],[.6,.5,.4]],glow:0})}
 G.pets=[];
@@ -336,9 +359,9 @@ function weather(dt){
 }
 // ---------- jobs
 function offers(){
-  const at=Z.space?1:0,world=pick(['ffl1','safari','desert','coast']),wn=k=>k==='ffl1'?'FFL1':'the '+WORLDS[k].name.toLowerCase(),n=(a,b)=>a+Math.floor(rnd(b-a+1)),J=(ev,need,name,pay,pts,x)=>({ev,need,name,pay,pts,have:0,...x});
+  const at=stn().at,world=pick(['ffl1','safari','desert','coast']),wn=k=>k==='ffl1'?'FFL1':'the '+WORLDS[k].name.toLowerCase(),n=(a,b)=>a+Math.floor(rnd(b-a+1)),J=(ev,need,name,pay,pts,x)=>({ev,need,name,pay,pts,have:0,...x});
   const mk=[()=>{const q=n(3,5);return J('turret',q,`Knock out ${q} gun batteries`,q*45,q*100)},()=>{const q=n(2,4);return J('fighter',q,`Shoot down ${q} fighters`,q*60,q*120)},()=>{const k=WORLDS[world].spec;return J('spec-'+k,1,`Find a ${SPECS[k].one} on ${wn(world)}`,world==='ffl1'?140:230,300)},
-    ()=>{const p=rnd(8)|0;return J('pad',1,`Fly a parcel to pad ${p+1} on ${wn(world)}`,world==='ffl1'&&!at?130:260,400,{pad:p,z:world})},()=>{const q=pick([30,50,80]);return J('scrap',q,`Collect ${q} scrap`,q*2,q*5)},()=>{const g=pick(Object.keys(GOODS)),q=n(2,3);return J('sell-'+g+'-'+at,q,`Bring ${q} ${q>1&&g==='ingot'?'refined ingots':q>1&&g==='relic'?'old relics':GOODS[g].one} to ${at?'Crossroads':'FFL1 Station'}`,q*48,q*110)},
+    ()=>{const p=rnd(8)|0;return J('pad',1,`Drop a parcel on pad ${p+1} on ${wn(world)}`,world==='ffl1'&&!at?130:260,400,{pad:p,z:world})},()=>{const q=pick([30,50,80]);return J('scrap',q,`Collect ${q} scrap`,q*2,q*5)},()=>{const g=pick(Object.keys(GOODS)),q=n(2,3);return J('sell-'+g+'-'+at,q,`Bring ${q} ${q>1&&g==='ingot'?'refined ingots':q>1&&g==='relic'?'old relics':GOODS[g].one} to ${at?'Crossroads':'FFL1 Station'}`,q*48,q*110)},
     ()=>{const q=n(2,3);return J('cage',q,`Free the animals from ${q} poachers’ cages`,q*90,q*200)},()=>{const q=n(3,5);return J('herd',q,`Safari: fly low past ${q} herds`,q*45,q*120)},()=>{const q=n(2,3);return J('ship',q,`Sink ${q} raider ships off the castle coast`,q*85,q*180)},()=>{const q=n(4,6);return J('jar',q,`Crack ${q} relic jars on the desert planet`,q*35,q*70)},()=>{const q=n(4,6);return J('mine',q,`Clear ${q} floating mines`,q*28,q*70)}];
   G.offers=[];while(G.offers.length<4){const o=pick(mk)();if(!G.offers.concat(G.quests).some(q=>q.ev===o.ev))G.offers.push(o)}
 }

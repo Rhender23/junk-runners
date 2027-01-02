@@ -12,6 +12,6 @@ It draws with WebGL 2. Where a browser has none, it switches by itself to a simp
 
 The source is in `src`. `sh build.sh` joins it into the finished page.
 
-**Pilots:** the lion man's four-winged fighter with a lion's mouth painted on the nose, the elf princess's glass yacht, the panda bear's twin-thruster heavy lifter and the hawk man's racer, whose wings fold when it boosts.
+**Pilots:** Captain Evers the lion and his four-winged fighter with a lion's mouth painted on the nose, the elf princess's glass yacht, the panda bear's twin-thruster heavy lifter and Steve the hawk man and his racer, whose wings fold when it boosts.
 
-**Worlds:** FFL1, an industrial moon; a safari planet full of animals; a desert planet with a buried city and sandstorms; and a castle coast. Climb high to leave one, then fly to the next. The second station, Crossroads, floats in between.
+**Worlds:** FFL1, an industrial moon; a safari planet full of animals; a desert planet with a buried city and sandstorms; and a castle coast. Climb through the clouds to leave one, and dive through them to land on the next. Both space stations, FFL1 Station and Crossroads, float in open space.

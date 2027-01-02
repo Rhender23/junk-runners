@@ -1,5 +1,5 @@
 // the four pilots; only those with ready:true can be picked so far
-const PILOTS=[{id:'lion',name:'Lion man'},{id:'elf',name:'Elf princess'},{id:'panda',name:'Panda bear'},{id:'hawk',name:'Hawk man'}];
+const PILOTS=[{id:'lion',name:'Captain Evers'},{id:'elf',name:'Elf princess'},{id:'panda',name:'Panda bear'},{id:'hawk',name:'Steve'}];
 // what the face is doing in each state; the live face eases between them
 const FACE={
   idle:{eye:1,brow:0,mouth:.05,smile:.5,wind:0,red:0,gog:0,sq:0,puff:0},
@@ -77,7 +77,7 @@ const HEADS={
     // long hair that lifts and streams
     const L=f.wind*26;for(const e of[-1,1]){c.beginPath();c.moveTo(e*6,-40);c.bezierCurveTo(e*48,-40,e*(42+L*.4)+w,4,e*(38+L)+w,40-L*1.3);c.quadraticCurveTo(e*(30+L*.7),56-L*1.2,e*(20+L*.3)-w,50-L*.4);c.bezierCurveTo(e*28,24,e*26,0,e*4,-20);c.closePath();c.fillStyle=e<0?H2:H;c.fill();line()}
     // ears droop when hurt and spring up at speed
-    const up=f.wind*9-f.sq*15-(f.smile<0?5:0);for(const e of[-1,1]){c.beginPath();c.moveTo(e*22,-8);c.quadraticCurveTo(e*42,-16-up,e*56,-22-up*1.6);c.quadraticCurveTo(e*46,2-up*.4,e*23,8);c.closePath();c.fillStyle=skin;c.fill();line();c.beginPath();c.moveTo(e*27,-4);c.lineTo(e*47,-15-up*1.3);c.lineWidth=2;c.strokeStyle='#e08c86';c.stroke();oval(c,e*30,6-up*.1,2.6,3.6,'#54e0e6')}
+    const up=f.wind*9-f.sq*15-(f.smile<0?5:0);for(const e of[-1,1]){c.save();c.lineJoin='miter';c.miterLimit=12;c.beginPath();c.moveTo(e*21,-12);c.quadraticCurveTo(e*32,-20-up*.5,e*46.5,-44-up*.7);c.quadraticCurveTo(e*43,-8-up*.4,e*23,9);c.closePath();c.fillStyle=skin;c.fill();line();c.restore();c.beginPath();c.moveTo(e*27,-3);c.quadraticCurveTo(e*35,-12-up*.4,e*42,-30-up*.6);c.lineWidth=2;c.strokeStyle='#e08c86';c.stroke();oval(c,e*30,6-up*.1,2.6,3.6,'#54e0e6')}
     c.beginPath();c.moveTo(0,-34);c.bezierCurveTo(27,-34,28,-8,25+f.puff*6,6);c.bezierCurveTo(22+f.puff*5,22,9,33,0,34);c.bezierCurveTo(-9,33,-22-f.puff*5,22,-25-f.puff*6,6);c.bezierCurveTo(-28,-8,-27,-34,0,-34);c.fillStyle=skin;c.fill();line(2.8);
     for(const e of[-1,1])oval(c,e*17,9,5.5,3.4,f.red>.4?'#ff5a4a':'#ff9a9a90');
     c.beginPath();c.moveTo(-28,-4);c.bezierCurveTo(-30,-38,-8,-46,4,-38);c.bezierCurveTo(26,-40,30,-20,28,-4);c.bezierCurveTo(22,-22,12,-24,4,-27);c.bezierCurveTo(-8,-20,-20,-18,-28,-4);c.fillStyle=H;c.fill();line(2.6);

@@ -55,7 +55,7 @@ function ships(one){
     for(const s of[-1,1]){b.tube([s*1.5,-.1,1.6],[s*1.5,-.1,5],.55,.75,8,[S,S2],0,G).tube([s*1.5,-.1,5],[s*1.5,-.1,5.5],.85,.7,8,G,0,A,1).ball(s*1.5,-.1,1.3,[.55,.55,.8],1,A,null,.5);b.box(s*1.7,-.1,-2.6,.35,.4,2.2,S2).plate([s*.8,0,-2.8],[s*.8,0,-1.2],[s*1.7,-.1,-1.6],[s*1.7,-.1,-3.2],.16,S,G)}
     for(let i=0;i<4;i++)b.box(0,.62-i*.02,-6+i*.9,.3,.16,.3,i%2?P:Vv,.8);
   });
-  one('driver_elf',b=>{b.ball(0,1.85,.75,.42,1,0xf2c9a8);b.ball(0,2,1,[.55,.55,.5],1,0x9be8d8);b.loft(1.1,[0,1.8,.95,.9],2.5,[0,2.15,.4,.5],0x9be8d8);for(const s of[-1,1])b.tube([s*.35,1.85,.8],[s*1.15,2.15,1.15],.14,.02,4,0xf2c9a8);for(let i=-2;i<3;i++)b.tube([i*.17,2.3,.7],[i*.2,2.75-Math.abs(i)*.12,.7],.07,.02,4,0xf0c04a,.3)});
+  one('driver_elf',b=>{b.ball(0,1.85,.75,.42,1,0xf2c9a8);b.ball(0,2,1,[.55,.55,.5],1,0x9be8d8);b.loft(1.1,[0,1.8,.95,.9],2.5,[0,2.15,.4,.5],0x9be8d8);for(const s of[-1,1])b.tube([s*.36,1.85,.7],[s*.95,2.2,.85],.23,.13,4,0xf2c9a8).tube([s*.95,2.2,.85],[s*1.55,2.95,1.1],.13,.005,4,0xf2c9a8);for(let i=-2;i<3;i++)b.tube([i*.17,2.3,.7],[i*.2,2.75-Math.abs(i)*.12,.7],.07,.02,4,0xf0c04a,.3)});
   // ---- the panda's heavy lifter: one small cockpit slung between two giant thrusters. White, black and one red
   one('ship_panda',b=>{
     const W=0xf2efe8,W2=0xcfcbc6,K=0x25212b,K2=0x3b3644,R=0xd8283a;

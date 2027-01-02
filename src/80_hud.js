@@ -13,7 +13,7 @@ function radar(cx,cy,r){
   const dot=(p,col,q)=>{const[x,y]=pt(p);X.fillStyle=col;X.fillRect(x-q/2,y-q/2,q,q)};
   for(const e of G.near)dot(e.p,e.kind==='rock'?'#a58bb8':e.wake===0?'#c99a6a':'#ff4d6a',e.kind==='rock'?2.5:e.kind==='fighter'?6:4);for(const o of G.loot)if(o.k!=='scrap')dot(o.p,o.k==='spec'?'#7dffe6':'#ffd76a',5);for(const a of G.pets)dot(a.p,'#9be36a',2.5);
   const edge=(p,col)=>{let[x,y]=pt(p);const d=Math.hypot(x-cx,y-cy);if(d>r-6){x=cx+(x-cx)/d*(r-6);y=cy+(y-cy)/d*(r-6)}X.fillStyle=col;X.beginPath();X.arc(x,y,5,0,TAU);X.fill();X.lineWidth=2;X.strokeStyle='#120a1c';X.stroke()};
-  if(stn())edge(stn(),'#6fe7d2');if(Z.space)for(const k in WORLDS)edge(WORLDS[k].p,PCOL[k]);const q=padJob();if(q)edge(Z.pads[q.pad],'#ffcf3f');
+  if(Z.space)for(const s of STNS)edge(s,'#6fe7d2');if(Z.space)for(const k in WORLDS)edge(WORLDS[k].p,PCOL[k]);const q=padJob();if(q)edge(Z.pads[q.pad],'#ffcf3f');
   X.translate(cx,cy);X.rotate(P.yaw-up);X.fillStyle='#fff';X.beginPath();X.moveTo(0,-6);X.lineTo(4.5,5);X.lineTo(-4.5,5);X.fill();X.restore();X.beginPath();X.arc(cx,cy,r,0,TAU);X.lineWidth=3;X.strokeStyle='#d9dde8';X.stroke()}
 const PCOL={ffl1:'#c79bff',safari:'#a5d64a',desert:'#ffa04a',coast:'#6cc8ff'};
 const padJob=()=>G.quests.find(q=>q.ev==='pad'&&q.z===Z.kind&&q.have<q.need);
@@ -67,7 +67,7 @@ function drawHud(){
     const e=G.aim;if(e&&!e.dead){const s=project(e.p),l=far(e.p),R=cannonSpeed()*cannonLife();if(s){const r=clamp(e.r/s.d*h*1.1,13,90),c=e.kind==='rock'?'#ffcf3f':'#ff4d6a';X.strokeStyle=c;X.lineWidth=3;for(const a of[-1,1])for(const b of[-1,1]){X.beginPath();X.moveTo(s.x+a*r,s.y+b*r*.5);X.lineTo(s.x+a*r,s.y+b*r);X.lineTo(s.x+a*r*.5,s.y+b*r);X.stroke()}
       rr(s.x-r,s.y+r+6,r*2,5,2,'#160d22c0');rr(s.x-r,s.y+r+6,r*2*clamp(1-l/R,.04,1),5,2,c)}}
     if(G.up.missiles&&P.misT<=0){let n=0;for(const e of G.near){if(n>=4||e.dead||e===G.aim||e.kind==='rock')continue;const s=project(e.p);if(!s||s.d>480||Math.hypot(s.x-w/2,s.y-h/2)>h*.4)continue;n++;X.strokeStyle='#c79bff';X.lineWidth=2;X.beginPath();X.arc(s.x,s.y,11,0,TAU);X.stroke()}}
-    if(stn())marker(stn(),Z.space?'Crossroads':'Station','#6fe7d2',45);if(Z.space)for(const k in WORLDS)marker(WORLDS[k].p,WORLDS[k].name,PCOL[k]);const q=padJob();if(q)marker(Z.pads[q.pad],'Pad '+(q.pad+1),'#ffcf3f',10);
+    if(Z.space&&Gfx.cloudy<.9){X.globalAlpha=1-Gfx.cloudy;for(const s of STNS)marker(s,s.name,'#6fe7d2',45);for(const k in WORLDS)marker(WORLDS[k].p,WORLDS[k].name,PCOL[k]);X.globalAlpha=1}const q=padJob();if(q)marker(Z.pads[q.pad],'Pad '+(q.pad+1),'#ffcf3f',10);
   }
   if(G.pop){const s=project(G.pop.p);if(s){X.globalAlpha=clamp(G.pop.t*2,0,1);text(G.pop.s,s.x,s.y-20-(1-G.pop.t)*30,24,'#ffcf3f','center',900);X.globalAlpha=1}}
   if(cock){cockpitFrame(w,h);X.globalAlpha=clamp((G.camW[2]-.6)/.4,0,1);X.setTransform(1,0,0,1,0,0);X.drawImage(frame,0,0);X.setTransform(Gfx.hk,0,0,Gfx.hk,0,0);
@@ -92,17 +92,17 @@ const $=i=>document.getElementById(i);let tab='jobs';
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 const purse=()=>`<div class="purse"><span>${G.credits} credits</span><span>${G.scrap} scrap</span>${Object.keys(GOODS).filter(k=>G.goods[k]).map(k=>`<span>${GOODS[k].name} ${G.goods[k]}</span>`).join('')}${Object.keys(SPECS).map(k=>`<span style="color:${SPECS[k].col}">${SPECS[k].name} ${G.spec[k]}</span>`).join('')}</div>`;
 const buyAt=k=>Math.ceil(G.price[k]*1.12);
-function openDock(){const at=Z.space?1:0;G.price={scrap:rnd(4,8)|0};for(const k in GOODS)G.price[k]=Math.round(GOODS[k].at[at]*rnd(.88,1.14));offers();G.visits++;tab=G.quests.some(q=>q.have>=q.need)||!G.scrap?'jobs':'trade';$('dock').classList.remove('gone');document.body.classList.remove('play');drawDock();$('dockp').scrollTop=0}
+function openDock(){const at=stn().at;G.price={scrap:rnd(4,8)|0};for(const k in GOODS)G.price[k]=Math.round(GOODS[k].at[at]*rnd(.88,1.14));offers();G.visits++;tab=G.quests.some(q=>q.have>=q.need)||!G.scrap?'jobs':'trade';$('dock').classList.remove('gone');document.body.classList.remove('play');drawDock();$('dockp').scrollTop=0}
 function drawDock(){
   const row=(t,s,b)=>`<div class="row"><div><b>${t}</b><small>${s}</small></div><div class="acts">${b.map(([n,a,off])=>`<button data-a="${a}" ${off?'disabled':''}>${n}</button>`).join('')}</div></div>`;let r='';
   if(tab==='trade'){r=row('Scrap',`${G.price.scrap} credits each today`,[[G.scrap?`Sell for ${G.scrap*G.price.scrap}`:'None','sell-scrap',!G.scrap]]);for(const k in GOODS){const g=GOODS[k],n=G.goods[k];r+=row(g.name,`You have ${n}. From ${g.from}.`,[[`Buy ${buyAt(k)}`,'buy-'+k,G.credits<buyAt(k)],[n?`Sell ${n>1?'all ':''}${n*G.price[k]}`:`Sells ${G.price[k]}`,'sell-'+k,!n]])}}
   if(tab==='shop')for(const k in UP){const u=UP[k],l=G.up[k];if(l>=u.max)r+=row(u.name,'Fully upgraded.',[]);else{const[c,s]=u.cost[l],need=Object.keys(s).map(q=>s[q]>1?`${s[q]} ${SPECS[q].name.toLowerCase()}`:`1 ${SPECS[q].one}`).join(' and ');r+=row(u.name+(l?` ${l+1}`:''),u.text[l]+(need?` Needs ${need}.`:''),[[`${c} credits`,'up-'+k,!canUp(k)]])}}
   if(tab==='jobs'){G.quests.forEach((q,i)=>{const d=q.have>=q.need;r+=row(q.name,d?'Done. Your pay is ready.':`${q.have} of ${q.need} so far`,[d?[`Collect ${q.pay}`,'turn-'+i]:['Drop job','quit-'+i]])});G.offers.forEach((q,i)=>r+=row(q.name,`Pays ${q.pay} credits and ${q.pts} points`,[[G.quests.length>2?'3 jobs max':'Take job','take-'+i,G.quests.length>2]]))}
-  $('dockp').innerHTML=`<h2>${Z.space?'Crossroads Station':'FFL1 Station'}</h2><p>Hull patched up, no charge. Scrap and goods you haven’t sold are lost if you crash for good.</p>${purse()}<div class="tabs">${[['jobs','Jobs'],['trade','Trade'],['shop','Upgrades']].map(([k,n])=>`<button data-a="tab-${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${r}<button class="go" data-a="leave">Launch</button>`;
+  $('dockp').innerHTML=`<h2>${stn().at?'Crossroads Station':'FFL1 Station'}</h2><p>Hull patched up, no charge. Scrap and goods you haven’t sold are lost if you crash for good.</p>${purse()}<div class="tabs">${[['jobs','Jobs'],['trade','Trade'],['shop','Upgrades']].map(([k,n])=>`<button data-a="tab-${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${r}<button class="go" data-a="leave">Launch</button>`;
 }
 const canUp=k=>{const u=UP[k],l=G.up[k];if(!u||l>=u.max)return false;const[c,s]=u.cost[l];return G.credits>=c&&Object.keys(s).every(q=>G.spec[q]>=s[q])};
 function dockAct(a){
-  if(P.mode!=='docked')return;const[k,v]=a.split('-'),at=Z.space?1:0;let s='click';
+  if(P.mode!=='docked')return;const[k,v]=a.split('-'),at=stn().at;let s='click';
   if(k==='tab')tab=v;
   if(k==='sell'){if(v==='scrap'&&G.scrap){G.credits+=G.scrap*G.price.scrap;points(G.scrap*2);G.scrap=0;s='buy'}if(GOODS[v]&&G.goods[v]){const n=G.goods[v];G.credits+=n*G.price[v];quest('sell-'+v+'-'+at,n);points(n*20);G.goods[v]=0;s='buy'}}
   if(k==='buy'&&GOODS[v]){if(G.credits>=buyAt(v)){G.credits-=buyAt(v);G.goods[v]++;s='buy'}else s='no'}

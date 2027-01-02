@@ -5,7 +5,7 @@ const COMMON=`
 uniform vec3 uCam,uSun;uniform float uTime,uFar;
 uniform sampler2D uShadow,uGlow,uSky;
 uniform vec4 uLp[4];uniform vec3 uLc[4];uniform vec4 uShip;
-uniform vec3 uAmb0,uAmb1,uSunC,uHz0,uHz1,uHzS;uniform int uZone;uniform float uSpace;
+uniform vec3 uAmb0,uAmb1,uSunC,uHz0,uHz1,uHzS;uniform int uZone;uniform float uSpace;uniform vec4 uMist,uAir;
 const float W=2048.;
 vec3 sky(vec3 d){return textureLod(uSky,vec2(atan(d.x,-d.z)/6.2831853+.5,asin(clamp(d.y,-1.,1.))/3.1415927+.5),0.).rgb;}
 vec3 haze(vec3 d){return mix(uHz0,uHz1,clamp(d.y*2.5+.3,0.,1.))+uHzS*pow(max(dot(d,uSun),0.),8.);}
@@ -23,6 +23,8 @@ vec3 light(vec3 col,vec3 n,vec3 p,vec3 w,float bias,float shipShade){
   if(uZone==0&&uSpace<.5){float g=textureLod(uGlow,w.xz/W,0.).r;L+=vec3(1.7,.55,.12)*g*exp(-max(w.y-34.,0.)*.035)*(.75+.25*n.y);}
   for(int i=0;i<4;i++){vec3 q=uLp[i].xyz-p;float r=length(q);if(r<uLp[i].w)L+=uLc[i]*(1.-r/uLp[i].w)*(.45+.55*max(dot(n,q/r),0.));}
   vec3 c=col*L;float m=max(max(c.r,c.g),c.b);return m>.62?c*(.62+.33*(1.-exp(-(m-.62)/.42)))/m:c;}
+// inside a cloud: near things show, far things drown
+vec3 mist(vec3 c,float t){float q=t*uMist.w;return mix(c,uMist.rgb,1.-exp(-q*q));}
 vec3 fog(vec3 c,float t,vec3 d){return mix(c,haze(d),smoothstep(uFar*.28,uFar*.97,t));}
 `;
 const VS_QUAD=HEADER+`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
@@ -74,7 +76,7 @@ void main(){
   if(uClip<uCam.y&&rd.y<0.)t=(uClip-uCam.y)/rd.y;
   else if(uCam.y>uTop)t=rd.y<-.001?(uTop-uCam.y)/rd.y:1e9;
   if(uSpace<.5&&t<uFar)hit=trace(uCam,rd,t,uFar,T,n,m,seed);
-  if(!hit){vec3 s=sky(rd);o=vec4(uSpace>.5?s:mix(s,haze(rd),smoothstep(.22,-.03,rd.y)*(rd.y<0.?1.:.92)),1.);gl_FragDepth=1.;return;}
+  if(!hit){vec3 s=sky(rd);s=uSpace>.5?mix(s,uAir.rgb,uAir.w):mix(mix(s,uAir.rgb,uAir.w*smoothstep(.05,.7,rd.y)),haze(rd),smoothstep(.22,-.03,rd.y)*(rd.y<0.?1.:.92));o=vec4(mist(s,600.),1.);gl_FragDepth=1.;return;}
   vec3 p=rd*T,w=uCam+p,c,em=vec3(0.);float near=1.-smoothstep(120.,330.,T);
   if(T<=t+.02&&t>0.&&uClip<900.){o=vec4(.09,.06,.14,1.);gl_FragDepth=.5+.5*(uZ.x+uZ.y/(T*zc));return;}
   bool wall=n.y<.55;if(m==4&&wall)m=2;if(wall&&(m==6||m==8||m==11||m==12||(m==7&&uZone==3)))m=9;vec2 uv=m>=32?(abs(n.x)>.5?w.zy:abs(n.y)>.5?w.xz:w.xy):(wall?(abs(n.x)>abs(n.z)?w.zy:w.xy):w.xz);
@@ -128,7 +130,7 @@ void main(){
       if(abs(n.y)<.5&&y>.5&&q.x>.36&&q.x<.64&&q.y>.3&&q.y<.66){c=vec3(.13,.11,.2);if(y>.8)em=vec3(1.,.70,.30)*.8;}}
   }
   c=light(c,n,p,w+n*.9,m<32?2.6:1.1,1.)+em;
-  o=vec4(fog(c,T,rd),1.);
+  o=vec4(mist(fog(c,T,rd),T),1.);
   gl_FragDepth=clamp(.5+.5*(uZ.x+uZ.y/(T*zc)),0.,.99999);
 }`;
 const VS_MESH=HEADER+`
@@ -146,9 +148,9 @@ float bayer(ivec2 p){int x=p.x&3,y=p.y&3;int v=((x^y)&1)*8+(y&1)*4+(((x>>1)^(y>>
 void main(){
   if(vT.a<bayer(ivec2(gl_FragCoord.xy)))discard;
   vec3 n=normalize(vN),c=vC.rgb*vT.rgb,r;float t=length(vP);vec3 d=vP/t;
-  if(vX.z>.5){r=c*(uAmb0*1.25+uSunC*max(dot(n,uSun),0.));r=mix(r,c,max(vC.a,vX.x));}
+  if(vX.z>.5){r=c*(uAmb0*1.25+uSunC*max(dot(n,uSun),0.));r=mix(r,c,max(vC.a,vX.x));r=mix(r,uAir.rgb,uAir.w*.75*smoothstep(90.,800.,t));}
   else{r=light(c,n,vP,uCam+vP+n*.4,2.2,0.);r+=c*pow(1.-abs(dot(n,d)),3.)*.18;r=mix(r,c*1.15,clamp(vC.a+vX.x,0.,1.));r=fog(r,t,d);}
-  o=vec4(mix(r,vec3(1.),vX.y),1.);}`;
+  o=vec4(mist(mix(r,vec3(1.),vX.y),t),1.);}`;
 const FS_SKY=HEADER+`
 uniform vec2 uRes;uniform vec3 uSun,uA,uB,uC;uniform int uMode;out vec4 o;
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}

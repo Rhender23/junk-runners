@@ -5,8 +5,8 @@ const padsUp=()=>{$('pads').style.transform=G.cam===2?`translateY(${-Math.max(0,
 function roll(){if(P.mode==='fly'&&P.rollT<=0&&G.mode==='play'){P.rollT=.62;P.rollDir=(P.steerX||rnd(-1,1))>=0?1:-1;face.event('roll',.62);sfx('roll');G.swing=(G.swing||0)+P.rollDir*4}}
 function dockKey(){if(P.mode==='fly'&&G.sd<430)dockPull();else if(P.mode==='docked')dockAct('leave')}
 function choose(id,quiet){if(!SHIPS[id]||G.mode!=='title')return;face.id=id;store.set('pilot',id);setHull();P.hull=P.maxHull;for(const p of PILOTS)$('k-'+p.id).classList.toggle('sel',p.id===id);$('about').textContent=SHIPS[id].line;if(!quiet)sfx('click')}
-function swapPilot(){if(!G.deadUI)return;G.deadUI=0;$('dead').classList.add('gone');respawn();if(Z.kind!=='ffl1'){enterZone('ffl1')}G.home='ffl1';P.p=V(Z.TX[1],90,1480);P.yaw=0;P.launch=0;G.mode='title';$('title').classList.remove('gone');$('pads').style.display='none'}
-function start(){if(G.mode!=='title'||!Z)return;G.mode='play';P.inv=3;P.hull=P.maxHull;$('title').classList.add('gone');document.body.classList.add('play');document.activeElement&&document.activeElement.blur();say(G.high?'Shoot debris, grab scrap, sell it at the station.':'Shoot debris, grab the scrap, sell it at the station.',5);sfx('boost');if(isTouch)$('pads').style.display='block'}
+function swapPilot(){if(!G.deadUI)return;G.deadUI=0;$('dead').classList.add('gone');respawn();if(Z.kind!=='ffl1'){enterZone('ffl1')}G.home=STN1;P.p=V(Z.TX[1],90,1480);P.yaw=0;P.launch=0;G.mode='title';$('title').classList.remove('gone');$('pads').style.display='none'}
+function start(){if(G.mode!=='title'||!Z)return;G.mode='play';P.inv=3;P.hull=P.maxHull;$('title').classList.add('gone');document.body.classList.add('play');document.activeElement&&document.activeElement.blur();say('Shoot debris and grab the scrap. Then climb through the clouds to sell it at a station.',6);sfx('boost');if(isTouch)$('pads').style.display='block'}
 function camera(dt){
   const b=P.vb||P.b,want=[0,0,0];want[G.cam]=1;const sp=G.low?14:5.5;for(let i=0;i<3;i++)G.camW[i]=damp(G.camW[i],want[i],sp,dt);
   let sum=G.camW[0]+G.camW[1]+G.camW[2];const cam=Gfx.cam,STN=stn();cam.ship=P.mode==='dead'||P.mode==='docked'?null:P.p;cam.clip=0;
@@ -27,15 +27,23 @@ function camera(dt){
   if(!Z.space&&G.camW[0]/sum>.9&&P.p.y<Z.top&&raycast(V(P.p.x,P.p.y+4,P.p.z),V(0,1,0),110))cam.clip=P.p.y+8; // look through a roof
 }
 const ID={r:V(1),u:V(0,1),f:V(0,0,-1)},spin=(y,x)=>basis(y,x,0);
+// a deck of cloud over every world: banks laid out on a grid from the ground, and on the globe's shell from space
+const hash2=(a,b,c)=>{const s=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return s-Math.floor(s)};
+const SHELLPTS=(()=>{const o=[];for(let i=0;i<620;i++){const y=1-(i+.5)/310,r=Math.sqrt(1-y*y),a=i*2.39996;o.push([Math.cos(a)*r,y,Math.sin(a)*r,hash2(i,3,1),hash2(i,5,2)])}return o})();
+function clouds(){
+  const one=(p,s,turn,c,reach,sp)=>{const l=far(p),near=clamp((l-s*.9)/50,0,1),a=near*(1-ss(reach*.62,reach,l))*(1-Gfx.cloudy*.45);if(a>.04)put(M.cloud,rel(p),basis(turn,0,0),s,s,s,{c,e:.5,a:a>.97?1.1:a,s:sp})};
+  if(Z.space){const o=nearWorld();if(o.a>760)return;const c=ENV[o.k].cloud,n=Soft.on?2:1;for(let i=0;i<620;i+=n){const q=SHELLPTS[i];if(q[0]*o.n.x+q[1]*o.n.y+q[2]*o.n.z<.35)continue;const r=o.w.r+34+q[3]*52;one(V(o.w.p.x+q[0]*r,o.w.p.y+q[1]*r,o.w.p.z+q[2]*r),16+q[4]*20,q[3]*TAU,c,720,1)}return}
+  const c=Gfx.env.cloud,C=128,R=Soft.on?2:4,d=G.t*2.5,cx=Math.floor((P.p.x-d)/C),cz=Math.floor(P.p.z/C);for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)for(let n=0;n<2;n++){const a=mod(cx+i,16),b=mod(cz+j,16),h=hash2(a,b,n+Gfx.env.id*7);if(h>.62)continue;one(V((cx+i+hash2(a,b,n+11))*C+d,388+hash2(a,b,n+23)*66,(cz+j+hash2(a,b,n+37))*C),18+h*36,h*40,c,R*C,0)}}
 function scene(){
   const c=Gfx.cam;
   // sky: the broken world, far behind everything
   if(Gfx.env.ruin){const D=3300,O=Z.kind==='desert'?norm(V(.62,.30,.72)):norm(V(-.5,.33,-.78)),o=V(O.x*D,O.y*D,O.z*D),R=Z.kind==='desert'?430:620,tilt=basis(.5,.38,.42),T=G.low?0:G.t;
   const skyO={s:1};put(M.halo,o,tilt,R,R,R,skyO);
   for(const w of M.world){const k=w.k-1+.72*1.0,b=basis(w.ax.x*T*w.sp*3+w.ax.y*.35,w.ax.z*.4+T*w.sp,w.ax.x*.3),d=w.d,e=.72*(1.3+(w.k-1)*1.7)*R*.86,q=V(o.x+(tilt.r.x*d[0]+tilt.u.x*d[1]-tilt.f.x*d[2])*e,o.y+(tilt.r.y*d[0]+tilt.u.y*d[1]-tilt.f.y*d[2])*e,o.z+(tilt.r.z*d[0]+tilt.u.z*d[1]-tilt.f.z*d[2])*e);const B=basis(.5+b.f.x*.25,.38+b.f.y*.25,.42);put(w.m,q,B,R*.86,R*.86,R*.86,skyO)}}
-  const S=stn();if(S&&!Z.space){draw(M.hub,S,ID);draw(M.wheel,V(S.x,S.y+31,S.z),basis(G.t*.07,0,0))}
-  if(Z.space){const far1=(m,p,b,s,o)=>put(m,rel(p),b,s,s,s,o),sp={s:1};far1(M.hub2,S,ID,1,sp);far1(M.wheel2,S,basis(G.t*.09,0,0),1,sp);
-    for(const k in WORLDS){const w=WORLDS[k],b=basis(G.t*.012,.25,.2);far1(M['planet_'+k],w.p,b,w.r,sp);if(k!=='ffl1')far1(M.cloudring,w.p,basis(G.t*.02+1,.25,.2),w.r,{s:1,a:k==='desert'?.35:.8,c:k==='desert'?[1,.8,.6]:undefined})}}
+  clouds();
+  if(Z.space){const far1=(m,p,b,s,o)=>put(m,rel(p),b,s,s,s,o),sp={s:1};far1(M.hub,STN1,ID,1,sp);far1(M.wheel,V(STN1.x,STN1.y+31,STN1.z),basis(G.t*.07,0,0),1,sp);far1(M.hub2,STN2,ID,1,sp);far1(M.wheel2,STN2,basis(G.t*.09,0,0),1,sp);
+    for(const k in WORLDS){const w=WORLDS[k],b=basis(G.t*.012,.25,.2);far1(M['planet_'+k],w.p,b,w.r,sp);{const q=rel(w.p),D=vlen(q),al=ss(w.r+140,w.r+420,D);if(al>.02){const B=lookBasis(norm(q)),R=w.r*D/Math.sqrt(D*D-w.r*w.r),e=ENV[k];for(const[i,l]of[[1.035,.75],[1.07,.45],[1.105,.22]])put(M.limb,q,B,R*i,R*i,R*i,{s:1,e:1,a:al*l,c:e.air.map((v,n)=>v*.55+e.cloud[n]*.45)})}}
+      if(k!=='ffl1')far1(M.cloudring,w.p,basis(G.t*.02+1,.25,.2),w.r,{s:1,a:k==='desert'?.35:.8,c:k==='desert'?[1,.8,.6]:undefined})}}
   for(const r of G.rocks)draw(r.m,r.p,spin(r.y,r.x),r.r,{w:(r.fl||0)*.5,s:Z.space?1:0});
   for(const m of G.mines)draw(M.mine,m.p,basis(m.ph+G.t*.4,G.t*.3,0),1,{w:m.fuse>0?.6*(G.t*14%2|0):0,e:G.t%1.2<.15?.8:0});
   const TM=M['turret_'+Z.kind]||M.turret,FM=M['fighter_'+Z.kind]||M.fighter;for(const e of G.turrets)draw(TM,V(e.p.x,e.p.y-1.8-(1-e.wake)*2.2,e.p.z),basis(e.yaw,e.pitch*.5-(1-e.wake)*.5,0),Z.kind==='ffl1'?1:1.15,{w:(e.fl||0)*.6,c:e.wake<1?[.8,.75,.75]:undefined});
@@ -105,7 +113,7 @@ function frameTick(now){
 }
 function render(dt,now){
   if(!Soft.on&&frames<4&&++frames>1&&gl.getError()&&!gl.isContextLost())return goSoft();
-  camera(dt);scene();const d=P.mode==='dead'?clamp((P.deadT-1)*.4,0,.45):0;present(now/1000,[G.flash,P.boosting&&!G.low&&G.cam?1:0,d,G.veil]);drawHud();Snd.engine(P.speed,P.boosting,P.mode==='docked'||P.mode==='dead'||G.mode==='title');
+  atmos();camera(dt);scene();const d=P.mode==='dead'?clamp((P.deadT-1)*.4,0,.45):0;present(now/1000,[G.flash,P.boosting&&!G.low&&G.cam?1:0,d,G.veil]);drawHud();Snd.engine(P.speed,P.boosting,P.mode==='docked'||P.mode==='dead'||G.mode==='title');
   const s=P.mode==='fly'&&G.mode==='play'&&stn()&&G.sd<430;if(s!==dockOn){dockOn=s;$('bDock').classList.toggle('hide',!s)}
 }
 function boot(){

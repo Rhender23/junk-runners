@@ -5,7 +5,7 @@ const gl=(()=>{if(/soft/.test(location.hash))return null;for(const o of[{antiali
 const X=hud.getContext('2d');
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255];
 const INST=20,MAXI=420;
-const Gfx={meshes:[],w:0,h:0,scale:1,cam:{p:V(),r:V(1),u:V(0,1),f:V(0,0,-1)},lights:[],far:900};
+const Gfx={meshes:[],w:0,h:0,scale:1,cam:{p:V(),r:V(1),u:V(0,1),f:V(0,0,-1)},lights:[],far:900,mist:[0,0,0,0],air:[0,0,0,0]};
 function program(vs,fs){
   const p=gl.createProgram();
   for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
@@ -44,10 +44,10 @@ function glInit(){
 }
 // each world's light, air and colours
 const ENV={
-  ffl1:{id:0,far:900,mode:0,veil:[.34,.16,.44],amb0:[.20,.13,.30],amb1:[.42,.33,.58],sunC:[1,.86,.70],hz:[[.30,.13,.36],[.16,.08,.27],[.42,.2,.12]],ruin:1},
-  safari:{id:1,far:980,mode:1,sky:[[.18,.47,.78],[.98,.80,.50],[1,.95,.86]],veil:[.95,.82,.58],amb0:[.30,.24,.20],amb1:[.44,.50,.52],sunC:[.95,.82,.58],hz:[[.93,.77,.50],[.62,.74,.74],[.3,.2,.05]],pal:[[.80,.66,.28],[.46,.60,.22],[.86,.70,.44],[.72,.42,.26],[.16,.48,.52]]},
-  desert:{id:2,far:1000,mode:1,sky:[[.24,.30,.56],[1,.60,.34],[1,.74,.56]],veil:[1,.66,.40],amb0:[.34,.20,.26],amb1:[.42,.36,.50],sunC:[1.05,.74,.44],hz:[[.98,.60,.38],[.70,.45,.50],[.35,.2,.02]],pal:[[.4,.5,.3],[.5,.5,.3],[.95,.68,.40],[.80,.55,.38],[.2,.5,.6]],ruin:.8},
-  coast:{id:3,far:1050,mode:1,sky:[[.10,.38,.80],[.66,.88,.96],[1,1,1]],veil:[.80,.93,.98],amb0:[.30,.32,.42],amb1:[.44,.52,.64],sunC:[.92,.84,.66],hz:[[.68,.86,.93],[.40,.68,.90],[.25,.2,.1]],pal:[[.42,.66,.30],[.28,.54,.30],[.96,.86,.64],[.78,.68,.58],[.08,.55,.66]]},
+  ffl1:{cloud:[0.5, 0.37, 0.6],air:[0.24, 0.11, 0.36],id:0,far:900,mode:0,veil:[.34,.16,.44],amb0:[.20,.13,.30],amb1:[.42,.33,.58],sunC:[1,.86,.70],hz:[[.30,.13,.36],[.16,.08,.27],[.42,.2,.12]],ruin:1},
+  safari:{cloud:[.90,.84,.72],air:[0.3, 0.52, 0.74],id:1,far:980,mode:1,sky:[[.18,.47,.78],[.98,.80,.50],[1,.95,.86]],veil:[.95,.82,.58],amb0:[.30,.24,.20],amb1:[.44,.50,.52],sunC:[.95,.82,.58],hz:[[.93,.77,.50],[.62,.74,.74],[.3,.2,.05]],pal:[[.80,.66,.28],[.46,.60,.22],[.86,.70,.44],[.72,.42,.26],[.16,.48,.52]]},
+  desert:{cloud:[.92,.70,.52],air:[0.56, 0.34, 0.46],id:2,far:1000,mode:1,sky:[[.24,.30,.56],[1,.60,.34],[1,.74,.56]],veil:[1,.66,.40],amb0:[.34,.20,.26],amb1:[.42,.36,.50],sunC:[1.05,.74,.44],hz:[[.98,.60,.38],[.70,.45,.50],[.35,.2,.02]],pal:[[.4,.5,.3],[.5,.5,.3],[.95,.68,.40],[.80,.55,.38],[.2,.5,.6]],ruin:.8},
+  coast:{cloud:[.80,.87,.93],air:[0.16, 0.44, 0.84],id:3,far:1050,mode:1,sky:[[.10,.38,.80],[.66,.88,.96],[1,1,1]],veil:[.80,.93,.98],amb0:[.30,.32,.42],amb1:[.44,.52,.64],sunC:[.92,.84,.66],hz:[[.68,.86,.93],[.40,.68,.90],[.25,.2,.1]],pal:[[.42,.66,.30],[.28,.54,.30],[.96,.86,.64],[.78,.68,.58],[.08,.55,.66]]},
   space:{id:0,far:1500,mode:0,space:1,sun:[.52,.5,.38],veil:[.2,.1,.3],amb0:[.27,.22,.36],amb1:[.36,.31,.46],sunC:[1,.88,.74],hz:[[.1,.05,.15],[.1,.05,.15],[0,0,0]],ruin:1}};
 function setEnv(kind){
   const e=Gfx.env=ENV[kind],s=e.sun||Z.sun,l=Math.hypot(...s),k=Gfx.sk;Gfx.sun=s.map(a=>a/l);Gfx.far=e.far;if(Soft.on)return Soft.env(e,Gfx.sun);
@@ -94,7 +94,7 @@ function present(t,fx){
   for(const P of[Gfx.world,Gfx.mesh]){
     const u=P.u;gl.useProgram(P.p);
     gl.uniform3fv(u.uCam,cm);gl.uniform3fv(u.uSun,Gfx.sun);gl.uniform1f(u.uTime,t%600);gl.uniform1f(u.uFar,e.space?1e7:Gfx.far);gl.uniform1i(u.uZone,e.id);gl.uniform1f(u.uSpace,e.space||0);gl.uniform3fv(u.uAmb0,e.amb0);gl.uniform3fv(u.uAmb1,e.amb1);gl.uniform3fv(u.uSunC,e.sunC);gl.uniform3fv(u.uHz0,e.hz[0]);gl.uniform3fv(u.uHz1,e.hz[1]);gl.uniform3fv(u.uHzS,e.hz[2]);
-    gl.uniform1i(u.uShadow,4);gl.uniform1i(u.uGlow,5);gl.uniform1i(u.uSky,6);gl.uniform4fv(u.uLp,lp);gl.uniform3fv(u.uLc,lc);
+    gl.uniform4fv(u.uMist,Gfx.mist);gl.uniform4fv(u.uAir,Gfx.air);gl.uniform1i(u.uShadow,4);gl.uniform1i(u.uGlow,5);gl.uniform1i(u.uSky,6);gl.uniform4fv(u.uLp,lp);gl.uniform3fv(u.uLc,lc);
     const sp=c.ship?rel(c.ship):V(0,1e5,0);gl.uniform4f(u.uShip,sp.x,sp.y,sp.z,3.4);
     gl.uniform3f(u.uR,c.r.x,c.r.y,c.r.z);gl.uniform3f(u.uU,c.u.x,c.u.y,c.u.z);gl.uniform3f(u.uF,c.f.x,c.f.y,c.f.z);gl.uniform2f(u.uTan,tx,ty);gl.uniform2f(u.uZ,A,B);
     if(P===Gfx.world){
